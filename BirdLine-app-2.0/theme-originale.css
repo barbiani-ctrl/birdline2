@@ -1,0 +1,67 @@
+/* =========================================================================
+   BirdLine — colori originali (bianco + indaco/lavanda + corallo) con font Inter
+   Caricato per ULTIMO in ogni pagina, al posto di theme-eucalyptus.css.
+   - Le pagine delle categorie usano già i loro colori originali: qui cambia solo il font.
+   - Le pagine Accesso, Hub e Storico usano le variabili --em-*: qui puntano
+     alla palette originale.
+   (theme-eucalyptus.css resta nella cartella ma non è più usato)
+   ========================================================================= */
+
+:root{
+  --em-eucalyptus:#5C6FC2;        /* colore principale (indaco intenso) */
+  --em-eucalyptus-dark:#4B5DB0;   /* hover/pressione */
+  --em-sage:#6b81da;              /* indaco */
+  --em-fog:#C5CEF3;               /* lavanda chiaro */
+  --em-mist:#EEF1FC;              /* sfondi delicati */
+  --em-paper:#FFFFFF;             /* sfondo generale */
+  --em-white:#FFFFFF;
+  --em-text:#3A3550;
+  --em-text-2:#8891A8;
+  --em-border:#E3E7F8;
+  --em-alert:#d75a56;             /* corallo */
+  --em-alert-soft:rgba(243,165,163,.12);
+  --em-alert-line:rgba(238,95,90,.40);
+
+  --em-radius:12px;
+  --em-radius-sm:10px;
+  --em-shadow:0 2px 10px rgba(139,158,232,.10);
+  --em-shadow-lg:0 10px 30px rgba(139,158,232,.20);
+  --em-focus:0 0 0 3px rgba(139,158,232,.30);
+  --em-ease:cubic-bezier(.2,.7,.3,1);
+  --em-font:"Inter Variable","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --em-side:248px;
+}
+
+/* font Inter ovunque */
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
+body{font-family:var(--em-font) !important;}
+button,input,select,textarea{font-family:var(--em-font);}
+#blSetBox,#paco-panel,#paco-panel *{font-family:var(--em-font) !important;}
+input[type=number]{font-variant-numeric:tabular-nums;}
+
+/* Accesso, Hub e Storico: lo sfondo sfumato indaco/corallo delle app originali */
+body:not(.em-app){
+  background:
+    radial-gradient(circle at 10% 0%, rgba(139,158,232,.10) 0%, transparent 45%),
+    radial-gradient(circle at 90% 0%, rgba(243,165,163,.11) 0%, transparent 40%),
+    #FFFFFF;
+  background-attachment:fixed;
+}
+
+/* Animazioni leggere tra le schermate (disattivate se il sistema chiede meno movimento) */
+@view-transition{navigation:auto;}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.22s;animation-timing-function:cubic-bezier(.2,.7,.3,1);}
+@keyframes blPageIn{from{opacity:0;}to{opacity:1;}}
+@keyframes blRise{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:none;}}
+body{animation:blPageIn .3s ease-out both;}
+.cards > .card{animation:blRise .42s cubic-bezier(.2,.7,.3,1) both;}
+.cards > .card:nth-child(2){animation-delay:.04s;} .cards > .card:nth-child(3){animation-delay:.08s;}
+.cards > .card:nth-child(4){animation-delay:.12s;} .cards > .card:nth-child(5){animation-delay:.16s;}
+.cards > .card:nth-child(6){animation-delay:.2s;} .cards > .card:nth-child(n+7){animation-delay:.24s;}
+#blSetOverlay.open #blSetBox{animation:blRise .26s cubic-bezier(.2,.7,.3,1) both;}
+/* schede delle categorie (Inserimento dati, Storico, Info, Calendario) */
+.view.visible{animation:blRise .3s cubic-bezier(.2,.7,.3,1) both;}
+@media (prefers-reduced-motion:reduce){
+  @view-transition{navigation:none;}
+  body,.cards > .card,#blSetOverlay.open #blSetBox,.view.visible{animation:none !important;}
+}

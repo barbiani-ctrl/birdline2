@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<!-- sicurezza: siti da cui la pagina può caricare risorse (se cambi progetto Supabase, cambia anche qui) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://lavolieradibarbiani.it https://www.lavolieradibarbiani.it; connect-src 'self' https://fcsosjlbkcwuxicvqcxl.supabase.co wss://fcsosjlbkcwuxicvqcxl.supabase.co; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script src="ui.js"></script>
+<script src="lang/accesso.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accesso | Gestione Allevamento</title>
+<meta name="theme-color" content="#6b81da">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BirdLine">
+<style>
+/* Colori originali BirdLine — i colori base stanno in theme-originale.css */
+*{box-sizing:border-box;margin:0;padding:0;}
+body{color:var(--em-text);min-height:100vh;font-size:15px;line-height:1.5;
+  display:flex;align-items:center;justify-content:center;padding:72px 20px 24px;
+  background:var(--em-paper);}
+button{font-family:inherit;cursor:pointer;border:none;}
+input{font-family:inherit;}
+
+/* splash d'entrata */
+#splashScreen{position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;
+  background:var(--em-paper);transition:opacity .5s ease,visibility .5s ease;}
+#splashScreen.hide{opacity:0;visibility:hidden;pointer-events:none;}
+#splashScreen img{width:min(60vw,260px);height:auto;animation:pulse 2.4s ease-in-out infinite;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.03);}}
+
+.card{width:100%;max-width:400px;background:var(--em-white);border:1px solid var(--em-border);border-radius:16px;
+  padding:34px 30px 28px;box-shadow:var(--em-shadow-lg);position:relative;overflow:hidden;}
+.card::before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--em-eucalyptus);}
+.logo{display:flex;flex-direction:column;align-items:center;gap:6px;margin-bottom:24px;text-align:center;font-size:.85rem;color:var(--em-text-2);}
+.logo img.main{width:170px;max-width:55%;height:auto;}
+.method{display:flex;gap:6px;justify-content:center;margin:-8px 0 16px;}
+.method button{flex:1;padding:8px 10px;border-radius:999px;border:1px solid var(--em-border);background:var(--em-white);
+  color:var(--em-text-2);font-weight:500;font-size:.84rem;transition:background .2s var(--em-ease),color .2s var(--em-ease);}
+.method button.on{background:var(--em-mist);border-color:var(--em-sage);color:var(--em-eucalyptus);font-weight:600;}
+.method button:focus-visible{outline:none;box-shadow:var(--em-focus);}
+.phone-row{display:flex;gap:8px;}
+.phone-row select{flex:0 0 auto;padding:11px 8px;border-radius:10px;border:1px solid var(--em-border);font-size:.95rem;
+  background:var(--em-white);color:var(--em-text);font-family:inherit;}
+.phone-row select:focus{outline:none;border-color:var(--em-sage);box-shadow:var(--em-focus);}
+.phone-row input{flex:1;min-width:0;}
+#auth-code{letter-spacing:.35em;text-align:center;font-size:1.15rem;font-weight:600;}
+.tabs{display:flex;gap:4px;background:var(--em-mist);padding:4px;border-radius:12px;margin-bottom:22px;}
+.tab{flex:1;padding:9px 10px;border-radius:9px;background:transparent;color:var(--em-text-2);font-weight:500;font-size:.88rem;
+  transition:background .2s var(--em-ease),color .2s var(--em-ease);}
+.tab:hover{color:var(--em-eucalyptus);}
+.tab.active{background:var(--em-white);color:var(--em-eucalyptus);font-weight:600;box-shadow:var(--em-shadow);}
+form{display:flex;flex-direction:column;gap:14px;}
+.field{display:flex;flex-direction:column;gap:6px;}
+.field label{font-size:.78rem;font-weight:500;color:var(--em-text-2);}
+.field input{width:100%;padding:11px 13px;border-radius:10px;border:1px solid var(--em-border);font-size:.95rem;
+  background:var(--em-white);color:var(--em-text);transition:border-color .2s var(--em-ease),box-shadow .2s var(--em-ease);}
+.field input:hover{border-color:var(--em-fog);}
+.field input:focus{outline:none;border-color:var(--em-sage);box-shadow:var(--em-focus);}
+.field input::placeholder{color:#9AA8A5;}
+.btn{margin-top:4px;padding:12px 14px;border-radius:10px;font-weight:600;font-size:.94rem;background:var(--em-eucalyptus);color:#fff;
+  transition:background .2s var(--em-ease);}
+.btn:hover{background:var(--em-eucalyptus-dark);}
+.btn:focus-visible,.skip-btn:focus-visible,.tab:focus-visible{outline:none;box-shadow:var(--em-focus);}
+.btn:disabled{opacity:.6;cursor:wait;}
+.msg{font-size:.84rem;font-weight:500;text-align:center;min-height:1.1em;margin-top:4px;}
+.msg.error{color:var(--em-alert);} .msg.success{color:var(--em-eucalyptus);}
+.skip-box{margin-top:24px;padding-top:20px;border-top:1px solid var(--em-border);text-align:center;}
+/* "Salta e continua senza account": rosso corallo come nelle versioni precedenti */
+.skip-btn{width:100%;padding:12px 14px;border-radius:12px;font-weight:800;font-size:.9rem;background:#ee5f5a;color:#fff;
+  box-shadow:0 4px 14px rgba(243,165,163,.45);transition:filter .2s ease,transform .15s ease;animation:skipPulse 2.4s ease-in-out infinite;}
+.skip-btn:hover{filter:brightness(1.05);}
+.skip-btn:active{transform:scale(.97);}
+@keyframes skipPulse{0%,100%{box-shadow:0 4px 14px rgba(243,165,163,.45);}50%{box-shadow:0 4px 22px rgba(243,165,163,.75);}}
+.skip-note{margin-top:10px;font-size:.74rem;color:#d75a56;font-weight:600;line-height:1.4;}
+.link-btn{background:transparent;color:var(--em-eucalyptus);font-weight:500;font-size:.84rem;padding:4px;text-decoration:underline;
+  text-underline-offset:3px;text-decoration-color:var(--em-fog);align-self:center;}
+.link-btn:hover{text-decoration-color:var(--em-eucalyptus);}
+.hint{font-size:.84rem;color:var(--em-text-2);line-height:1.5;text-align:center;}
+.hidden{display:none !important;}
+/* verifica anti-bot (Cloudflare Turnstile): si vede solo se c'è la chiave in config.js */
+.captcha{display:flex;justify-content:center;min-height:65px;}
+@media(max-width:480px){
+  body{padding:56px 14px 16px;}
+  .card{padding:22px 18px 18px;}
+  .logo{margin-bottom:16px;gap:2px;}
+  .tabs{margin-bottom:16px;}
+  .method{margin:-6px 0 12px;}
+  form{gap:11px;}
+  .skip-box{margin-top:14px;padding-top:14px;}
+  /* 16px evita lo zoom automatico di iPhone quando si tocca un campo */
+  .field input,.phone-row select{font-size:16px;}
+}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+<link rel="stylesheet" href="theme-originale.css">
+</head>
+<body>
+
+<div id="splashScreen"><img src="img/birdline-logo.png" alt="BirdLine"></div>
+
+<div class="card">
+  <div class="logo">
+    <img class="main" src="img/birdline-logo.png" alt="BirdLine">
+    <span>Gestione dell'allevamento zootecnico</span>
+  </div>
+
+  <div class="tabs" id="authTabs">
+    <button type="button" class="tab active" id="tab-login">Accedi</button>
+    <button type="button" class="tab" id="tab-signup">Registrati</button>
+  </div>
+
+  <div class="method" id="authMethod" role="group" aria-label="Metodo di accesso">
+    <button type="button" class="on" id="method-email">✉️ Email</button>
+    <button type="button" id="method-phone">📱 Telefono</button>
+  </div>
+
+  <form id="authForm">
+    <p class="hint hidden" id="authHint"></p>
+    <div class="field" id="field-email">
+      <label for="auth-email">Email</label>
+      <input type="email" id="auth-email" placeholder="latua@email.com" autocomplete="email" required>
+    </div>
+    <div class="field hidden" id="field-phone">
+      <label for="auth-phone">Numero di telefono</label>
+      <div class="phone-row">
+        <select id="auth-prefix" aria-label="Prefisso" data-noi18n>
+          <option value="+39" selected>🇮🇹 +39</option>
+          <option value="+378">🇸🇲 +378</option>
+          <option value="+41">🇨🇭 +41</option>
+          <option value="+43">🇦🇹 +43</option>
+          <option value="+33">🇫🇷 +33</option>
+          <option value="+49">🇩🇪 +49</option>
+          <option value="+34">🇪🇸 +34</option>
+          <option value="+351">🇵🇹 +351</option>
+          <option value="+44">🇬🇧 +44</option>
+          <option value="+32">🇧🇪 +32</option>
+          <option value="+31">🇳🇱 +31</option>
+          <option value="+40">🇷🇴 +40</option>
+          <option value="+1">🇺🇸 +1</option>
+          <option value="+55">🇧🇷 +55</option>
+          <option value="+966">🇸🇦 +966</option>
+          <option value="+86">🇨🇳 +86</option>
+        </select>
+        <input type="tel" id="auth-phone" placeholder="333 123 4567" inputmode="tel" autocomplete="tel-national">
+      </div>
+    </div>
+    <div class="field hidden" id="field-code">
+      <label for="auth-code">Codice SMS</label>
+      <input type="text" id="auth-code" placeholder="123456" inputmode="numeric" autocomplete="one-time-code" maxlength="8">
+    </div>
+    <div class="field" id="field-password">
+      <label for="auth-password" id="label-password">Password</label>
+      <input type="password" id="auth-password" placeholder="********" autocomplete="current-password" required>
+    </div>
+    <div class="field hidden" id="field-password2">
+      <label for="auth-password2">Ripeti la nuova password</label>
+      <input type="password" id="auth-password2" placeholder="********" autocomplete="new-password">
+    </div>
+    <div class="captcha hidden" id="captchaBox" aria-label="Verifica di sicurezza"></div>
+    <button type="submit" class="btn" id="authSubmit">Accedi</button>
+    <button type="button" class="link-btn" id="forgotBtn">Password dimenticata?</button>
+    <button type="button" class="link-btn hidden" id="resendBtn">Invia di nuovo il codice</button>
+    <button type="button" class="link-btn hidden" id="backLoginBtn">← Torna all'accesso</button>
+    <div class="msg" id="authMsg"></div>
+  </form>
+
+  <div class="skip-box" id="skipBox">
+    <button type="button" class="skip-btn" id="authSkip">Salta e continua senza account</button>
+    <p class="skip-note">⚠️ Senza un account i dati resteranno solo su questo dispositivo/browser e non verranno salvati sul cloud: se cambi telefono o cancelli i dati del browser li perderai.</p>
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm'
+
+// arrivo dal link "reimposta password" ricevuto via email (va letto prima che Supabase pulisca l'indirizzo)
+const URL_PARAMS = new URLSearchParams(location.search);
+const URL_HASH = new URLSearchParams(location.hash.replace(/^#/, ''));
+const FROM_RECOVERY_LINK = URL_PARAMS.get('nuovapw') === '1' || URL_HASH.get('type') === 'recovery';
+const RECOVERY_LINK_ERROR = URL_HASH.get('error_code') || URL_PARAMS.get('error_code');
+const OPEN_FORGOT = URL_PARAMS.get('recupero') === '1';
+
+const SUPABASE_URL = 'https://fcsosjlbkcwuxicvqcxl.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZjc29zamxia2N3dXhpY3ZxY3hsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1NDgyNTMsImV4cCI6MjEwMTEyNDI1M30.OSqSjHjXDqyQoynWPjwZJNZoA5PQig6wVyhMo1f9jqU';
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const SKIP_KEY = 'birdline_skip_auth';   // stessa chiave usata dalle tre app
+const HUB = 'home.html';   // dopo l'accesso si va alla Home (barra in basso)
+
+const form = document.getElementById('authForm');
+const submit = document.getElementById('authSubmit');
+const msg = document.getElementById('authMsg');
+const tabLogin = document.getElementById('tab-login');
+const tabSignup = document.getElementById('tab-signup');
+const emailInput = document.getElementById('auth-email');
+const passInput = document.getElementById('auth-password');
+const pass2Input = document.getElementById('auth-password2');
+const hint = document.getElementById('authHint');
+const phoneInput = document.getElementById('auth-phone');
+const prefixSel = document.getElementById('auth-prefix');
+const codeInput = document.getElementById('auth-code');
+const METHOD_KEY = 'birdline_auth_method';
+// mode: 'login' | 'signup' | 'forgot' (chiedi link/codice) | 'verify' (scrivi il codice SMS) | 'newpass' (scegli la nuova password)
+let mode = 'login';
+let method = 'email';          // 'email' | 'phone'
+let verifyFor = 'signup';      // il codice SMS serve per: 'signup' (conferma numero) | 'recovery' (password dimenticata)
+let verifyPhone = '';          // numero a cui è stato mandato il codice
+try{ if (localStorage.getItem(METHOD_KEY) === 'phone') method = 'phone'; }catch(_){}
+
+function show(id, yes){ document.getElementById(id).classList.toggle('hidden', !yes); }
+
+/* ---------- protezione dai bot: Cloudflare Turnstile (solo se c'è la chiave in config.js) ----------
+   Supabase controlla il token sul server: senza token valido rifiuta registrazione, accesso e recupero. */
+const TURNSTILE_KEY = String((window.BL_CONFIG && window.BL_CONFIG.turnstileSiteKey) || '').trim();
+let captchaToken = '';
+let captchaWidget = null;
+function captchaReset(){
+  captchaToken = '';
+  if (captchaWidget !== null && window.turnstile) { try{ window.turnstile.reset(captchaWidget); }catch(_){} }
+}
+// opzioni da passare a Supabase: {} se la protezione è spenta, null se la verifica non è ancora fatta
+function captchaOptions(){
+  if (!TURNSTILE_KEY) return {};
+  if (!captchaToken){ setMsg('Completa la verifica di sicurezza qui sopra, poi riprova.', 'error'); return null; }
+  const o = { captchaToken };
+  captchaToken = '';   // ogni token vale una volta sola: dopo la richiesta ne serve uno nuovo
+  setTimeout(captchaReset, 0);
+  return o;
+}
+if (TURNSTILE_KEY){
+  window.blTurnstileReady = () => {
+    captchaWidget = window.turnstile.render('#captchaBox', {
+      sitekey: TURNSTILE_KEY,
+      language: (document.documentElement.lang || 'it'),
+      callback: (t) => { captchaToken = t; if (/verifica di sicurezza/i.test(msg.textContent)) setMsg(''); },
+      'expired-callback': () => { captchaToken = ''; },
+      'error-callback': () => { captchaToken = ''; }
+    });
+  };
+  const s = document.createElement('script');
+  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=blTurnstileReady';
+  s.async = true; s.defer = true;
+  document.head.appendChild(s);
+}
+
+function setMethod(m){
+  method = m;
+  try{ localStorage.setItem(METHOD_KEY, m); }catch(_){}
+  setMode(mode);
+}
+
+function setMode(m){
+  mode = m;
+  const phone = method === 'phone';
+  tabLogin.classList.toggle('active', m === 'login');
+  tabSignup.classList.toggle('active', m === 'signup');
+  document.getElementById('method-email').classList.toggle('on', !phone);
+  document.getElementById('method-phone').classList.toggle('on', phone);
+  show('authTabs', m === 'login' || m === 'signup');
+  show('authMethod', m === 'login' || m === 'signup' || m === 'forgot');
+  show('skipBox', m !== 'newpass' && m !== 'verify');
+  const askId = m === 'login' || m === 'signup' || m === 'forgot';
+  show('field-email', askId && !phone);
+  show('field-phone', askId && phone);
+  show('field-code', m === 'verify');
+  show('field-password', m === 'login' || m === 'signup' || m === 'newpass');
+  show('field-password2', m === 'newpass');
+  show('forgotBtn', m === 'login');
+  show('resendBtn', m === 'verify');
+  show('backLoginBtn', m === 'forgot' || m === 'verify');
+  emailInput.required = askId && !phone;
+  phoneInput.required = askId && phone;
+  codeInput.required = m === 'verify';
+  passInput.required = m === 'login' || m === 'signup' || m === 'newpass';
+  pass2Input.required = m === 'newpass';
+  document.getElementById('label-password').textContent = m === 'newpass' ? 'Nuova password' : 'Password';
+  passInput.autocomplete = m === 'login' ? 'current-password' : 'new-password';
+  passInput.value = ''; pass2Input.value = ''; codeInput.value = '';
+  submit.textContent = {
+    login:'Accedi', signup:'Registrati',
+    forgot: phone ? 'Invia codice SMS' : 'Invia link di recupero',
+    verify:'Verifica codice', newpass:'Salva nuova password'
+  }[m];
+  hint.textContent =
+    m === 'forgot' ? (phone
+      ? 'Scrivi il numero di telefono del tuo account: ti mandiamo un SMS con un codice per scegliere una nuova password.'
+      : 'Scrivi l\'email del tuo account: ti mandiamo un link per scegliere una nuova password.')
+    : m === 'verify' ? 'Ti abbiamo inviato un SMS con un codice: scrivilo qui sotto.'
+    : m === 'newpass' ? 'Scegli la nuova password (almeno 6 caratteri).' : '';
+  show('authHint', m === 'forgot' || m === 'verify' || m === 'newpass');
+  // la verifica serve dove si parla con Supabase senza essere ancora entrati (non per la nuova password)
+  show('captchaBox', !!TURNSTILE_KEY && m !== 'newpass');
+  msg.textContent = ''; msg.className = 'msg';
+}
+tabLogin.addEventListener('click', () => setMode('login'));
+tabSignup.addEventListener('click', () => setMode('signup'));
+document.getElementById('method-email').addEventListener('click', () => setMethod('email'));
+document.getElementById('method-phone').addEventListener('click', () => setMethod('phone'));
+document.getElementById('forgotBtn').addEventListener('click', () => setMode('forgot'));
+document.getElementById('backLoginBtn').addEventListener('click', () => setMode('login'));
+document.getElementById('resendBtn').addEventListener('click', async () => {
+  const btn = document.getElementById('resendBtn');
+  const cap = captchaOptions(); if (!cap) return;
+  btn.disabled = true;
+  const { error } = verifyFor === 'signup'
+    ? await supabase.auth.resend({ type: 'sms', phone: verifyPhone, options: { ...cap } })
+    : await supabase.auth.signInWithOtp({ phone: verifyPhone, options: { shouldCreateUser: false, ...cap } });
+  setTimeout(() => { btn.disabled = false; }, 30000);   // evita invii a raffica
+  if (error){ setMsg('Errore: ' + traduci(error), 'error'); return; }
+  setMsg('Codice inviato! Controlla gli SMS.', 'success');
+});
+
+function setMsg(text, kind){ msg.textContent = text; msg.className = 'msg ' + (kind || ''); }
+
+// numero completo in formato internazionale (+39...) oppure '' se non valido
+function fullPhone(){
+  let n = phoneInput.value.replace(/[\s\-().\/]/g, '');
+  if (!n) return '';
+  if (n.startsWith('00')) n = '+' + n.slice(2);
+  if (!n.startsWith('+')) n = prefixSel.value + n;
+  return /^\+\d{7,15}$/.test(n) ? n : '';
+}
+
+// mostra il campo per il codice SMS
+function askCode(purpose, phone, text){
+  verifyFor = purpose; verifyPhone = phone;
+  setMode('verify');
+  if (text) setMsg(text, 'success');
+  setTimeout(() => codeInput.focus(), 50);
+}
+
+// pagina a cui riporta il link dell'email (stessa cartella di questa pagina)
+function recoveryRedirectUrl(){
+  return location.origin + location.pathname.replace(/[^/]*$/, '') + 'index.html?nuovapw=1';
+}
+
+function traduci(error){
+  const t = (error && error.message ? error.message : '').toLowerCase();
+  if (t.includes('captcha')) return 'la verifica di sicurezza non è riuscita. Ricarica la pagina e riprova.';
+  if (t.includes('email rate limit exceeded')) return 'hai richiesto troppe email in poco tempo. Attendi qualche minuto prima di riprovare.';
+  if (t.includes('for security purposes')) return 'per sicurezza devi attendere qualche secondo prima di richiedere un altro link.';
+  if (t.includes('should be different')) return 'la nuova password deve essere diversa da quella vecchia.';
+  if (t.includes('at least 6 characters') || t.includes('password should be')) return 'la password deve avere almeno 6 caratteri.';
+  if (t.includes('auth session missing') || t.includes('session')) return 'il link non è più valido. Richiedi un nuovo link di recupero.';
+  if (t.includes('email not confirmed')) return 'devi prima confermare la tua email. Controlla la posta (anche lo spam) e clicca sul link ricevuto.';
+  if (t.includes('phone not confirmed')) return 'devi prima confermare il numero con il codice ricevuto via SMS.';
+  if (t.includes('expired') || t.includes('invalid otp') || t.includes('token has expired') || t.includes('otp')) return 'codice non valido o scaduto. Richiedine uno nuovo.';
+  if (t.includes('sms') && (t.includes('provider') || t.includes('send') || t.includes('unable'))) return 'l\'invio degli SMS non è ancora attivo. Usa l\'email oppure riprova più tardi.';
+  if (t.includes('phone') && (t.includes('disabled') || t.includes('not enabled') || t.includes('unsupported'))) return 'l\'accesso con il telefono non è ancora attivo. Usa l\'email oppure riprova più tardi.';
+  if (t.includes('signups not allowed for otp') || t.includes('user not found')) return 'non esiste un account con questo numero.';
+  if (t.includes('invalid login credentials')) return method === 'phone'
+    ? 'numero o password non corretti, oppure il numero non è ancora stato confermato.'
+    : 'email o password non corrette, oppure l\'account non è ancora stato confermato via email.';
+  if (t.includes('already registered') || t.includes('already been registered') || t.includes('already exists')) return method === 'phone'
+    ? 'esiste già un account con questo numero. Prova ad accedere invece di registrarti.'
+    : 'esiste già un account con questa email. Prova ad accedere invece di registrarti.';
+  return error.message;
+}
+
+function goHub(){
+  try{ localStorage.removeItem(SKIP_KEY); }catch(_){}
+  window.location.href = HUB;
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const email = emailInput.value.trim();
+  const password = passInput.value;
+  const phone = method === 'phone';
+  const phoneNum = phone ? fullPhone() : '';
+
+  // A) controllo del codice SMS (conferma del numero o recupero password)
+  if (mode === 'verify'){
+    const token = codeInput.value.replace(/\D/g, '');
+    if (token.length < 4){ setMsg('Inserisci il codice ricevuto via SMS.', 'error'); return; }
+    const cap = captchaOptions(); if (!cap) return;
+    submit.disabled = true; setMsg('');
+    const { data, error } = await supabase.auth.verifyOtp({ phone: verifyPhone, token, type: 'sms', options: { ...cap } });
+    submit.disabled = false;
+    if (error || !data || !data.session){ setMsg('Errore: ' + (error ? traduci(error) : 'codice non valido o scaduto. Richiedine uno nuovo.'), 'error'); return; }
+    if (verifyFor === 'recovery'){
+      setMode('newpass');
+      setMsg('Codice corretto! Ora scegli la nuova password.', 'success');
+      return;
+    }
+    setMsg('Numero verificato! Ti porto all\'app…', 'success');
+    setTimeout(goHub, 1000);
+    return;
+  }
+
+  // B) password dimenticata con il telefono: SMS con codice
+  if (mode === 'forgot' && phone){
+    if (!phoneInput.value.trim()){ setMsg('Inserisci il numero di telefono.', 'error'); return; }
+    if (!phoneNum){ setMsg('Numero di telefono non valido.', 'error'); return; }
+    const cap = captchaOptions(); if (!cap) return;
+    submit.disabled = true; setMsg('');
+    const { error } = await supabase.auth.signInWithOtp({ phone: phoneNum, options: { shouldCreateUser: false, ...cap } });
+    submit.disabled = false;
+    if (error){ setMsg('Errore: ' + traduci(error), 'error'); return; }
+    askCode('recovery', phoneNum, 'Codice inviato! Controlla gli SMS.');
+    return;
+  }
+
+  // 1) richiesta del link di recupero
+  if (mode === 'forgot'){
+    if (!email){ setMsg('Inserisci la tua email.', 'error'); return; }
+    const cap = captchaOptions(); if (!cap) return;
+    submit.disabled = true; setMsg('');
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: recoveryRedirectUrl(), ...cap });
+    submit.disabled = false;
+    if (error){ setMsg('Errore: ' + traduci(error), 'error'); return; }
+    setMsg('Fatto! Se l\'email è registrata riceverai un link per reimpostare la password. Controlla anche lo spam.', 'success');
+    return;
+  }
+
+  // 2) salvataggio della nuova password (dopo aver aperto il link dell'email)
+  if (mode === 'newpass'){
+    if (password.length < 6){ setMsg('La password deve avere almeno 6 caratteri.', 'error'); return; }
+    if (password !== pass2Input.value){ setMsg('Le due password non coincidono.', 'error'); return; }
+    submit.disabled = true; setMsg('');
+    const { error } = await supabase.auth.updateUser({ password });
+    submit.disabled = false;
+    if (error){ setMsg('Errore: ' + traduci(error), 'error'); return; }
+    setMsg('Password aggiornata! Ti porto all\'app…', 'success');
+    try{ localStorage.removeItem(SKIP_KEY); }catch(_){}
+    setTimeout(() => { window.location.href = HUB; }, 1500);
+    return;
+  }
+
+  if (phone){
+    if (!phoneInput.value.trim() || !password){ setMsg('Inserisci telefono e password.', 'error'); return; }
+    if (!phoneNum){ setMsg('Numero di telefono non valido.', 'error'); return; }
+  } else if (!email || !password){ setMsg('Inserisci email e password.', 'error'); return; }
+  if (mode === 'signup' && password.length < 6){ setMsg('La password deve avere almeno 6 caratteri.', 'error'); return; }
+
+  const cap = captchaOptions(); if (!cap) return;
+  const cred = phone ? { phone: phoneNum, password } : { email, password };
+  if (cap.captchaToken) cred.options = { captchaToken: cap.captchaToken };
+  submit.disabled = true; setMsg('');
+  const { data, error } = mode === 'signup'
+    ? await supabase.auth.signUp(cred)
+    : await supabase.auth.signInWithPassword(cred);
+  submit.disabled = false;
+
+  if (error){
+    // numero registrato ma non ancora confermato: rimando il codice e lo chiedo
+    if (phone && mode === 'login' && /phone not confirmed/i.test(error.message || '')){
+      await supabase.auth.resend({ type: 'sms', phone: phoneNum });
+      askCode('signup', phoneNum, 'Devi confermare il numero: ti abbiamo mandato un nuovo codice via SMS.');
+      return;
+    }
+    setMsg((mode === 'signup' ? 'Errore registrazione: ' : 'Errore di login: ') + traduci(error), 'error');
+    return;
+  }
+  if (mode === 'signup' && data && !data.session){
+    if (phone){
+      askCode('signup', phoneNum, 'Registrazione avvenuta! Inserisci il codice ricevuto via SMS per confermare il numero.');
+    } else {
+      setMode('login');
+      setMsg('Registrazione avvenuta! Controlla la tua email (anche lo spam) e clicca sul link di conferma, poi accedi.', 'success');
+    }
+    return;
+  }
+  goHub();
+});
+
+document.getElementById('authSkip').addEventListener('click', () => {
+  try{ localStorage.setItem(SKIP_KEY, '1'); }catch(_){}
+  window.location.href = HUB;
+});
+
+setMode('login');   // applica il metodo (email/telefono) scelto l'ultima volta
+
+// arrivo dal link di recupero: Supabase segnala l'evento PASSWORD_RECOVERY
+let recovering = FROM_RECOVERY_LINK && !RECOVERY_LINK_ERROR;
+supabase.auth.onAuthStateChange((event) => {
+  if (event === 'PASSWORD_RECOVERY'){ recovering = true; setMode('newpass'); }
+});
+
+const hideSplash = () => setTimeout(() => document.getElementById('splashScreen').classList.add('hide'), 1200);
+const { data: { session } } = await supabase.auth.getSession();
+
+if (RECOVERY_LINK_ERROR){
+  // link scaduto o già usato
+  setMode('forgot');
+  setMsg('Il link di recupero è scaduto o è già stato usato. Richiedine uno nuovo.', 'error');
+  history.replaceState(null, '', location.pathname);
+  hideSplash();
+} else if (recovering && session){
+  setMode('newpass');
+  history.replaceState(null, '', location.pathname);
+  hideSplash();
+} else if (recovering && !session){
+  setMode('forgot');
+  setMsg('Il link non è più valido. Richiedi un nuovo link di recupero.', 'error');
+  hideSplash();
+} else if (session){
+  // già loggato (sessione salvata): vai direttamente alla scelta categoria
+  window.location.replace(HUB);
+} else {
+  if (OPEN_FORGOT) setMode('forgot');
+  hideSplash();
+}
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
+<script src="config.js"></script>
+<!-- Paco non compare nella schermata di accesso -->
+</body>
+</html>

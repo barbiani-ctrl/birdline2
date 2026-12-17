@@ -1,0 +1,163 @@
+BIRDLINE - COME TRASFORMARLA IN APP
+
+1) METTERLA ONLINE CON GITHUB PAGES (gratis, con HTTPS)
+   La prima volta:
+   - Entra su https://github.com con il tuo account
+   - In alto a destra premi "+" -> "New repository"
+   - Repository name: per esempio  birdline
+   - Scegli "Public" (con il piano gratuito GitHub Pages funziona solo
+     con i repository pubblici) e premi "Create repository"
+   - Nella pagina che si apre premi "uploading an existing file"
+     (oppure "Add file" -> "Upload files")
+   - Apri questa cartella, seleziona TUTTO quello che c'è dentro (Ctrl+A)
+     e trascinalo nella pagina di GitHub: file e cartelle (img, icons,
+     lang, supabase) insieme. NON trascinare la cartella stessa e NON lo zip
+   - Aspetta che finisca il caricamento e premi "Commit changes"
+   - Vai in "Settings" (in alto nel repository) -> "Pages" (menu a sinistra)
+   - In "Build and deployment" -> Source: "Deploy from a branch"
+     Branch: "main" e cartella "/ (root)" -> "Save"
+   - Dopo 1-2 minuti, in cima alla stessa pagina compare l'indirizzo dell'app:
+       https://TUONOME.github.io/birdline/
+     (TUONOME è il tuo nome utente GitHub, birdline il nome del repository)
+   - Nota: config.js contiene la chiave "anon" di Supabase: è la chiave
+     pubblica, fatta apposta per stare nel sito. Non mettere MAI nel
+     repository la chiave "service_role" né la chiave di Anthropic.
+
+2) SUPABASE (una volta sola)
+   - Dashboard Supabase -> Authentication -> URL Configuration
+   - Site URL: metti l'indirizzo GitHub (es. https://TUONOME.github.io/birdline/)
+   - Così il link nell'email di conferma della registrazione porta alla tua app
+   - Nella stessa pagina, in "Redirect URLs" premi "Add URL" e aggiungi
+     l'indirizzo GitHub seguito da ** (es. https://TUONOME.github.io/birdline/**)
+     Serve per "Password dimenticata?": senza questo il link dell'email
+     non riporta all'app per scegliere la nuova password.
+   - (facoltativo) Authentication -> Emails -> "Reset Password": puoi tradurre
+     in italiano il testo dell'email di recupero.
+
+2b) ACCESSO CON NUMERO DI TELEFONO (una volta sola)
+   La schermata di accesso permette di registrarsi anche con telefono + password.
+   Il numero si conferma con un codice SMS, e con un SMS si recupera la password.
+   Perché gli SMS partano bisogna attivarli su Supabase:
+   - Dashboard Supabase -> Authentication -> Sign In / Providers -> Phone -> Enable
+   - Scegli un servizio SMS (es. Twilio, MessageBird, Vonage, Textlocal),
+     crea un account presso di lui e copia nelle caselle le chiavi che ti dà
+     (gli SMS sono a pagamento presso quel servizio, pochi centesimi l'uno)
+   - Lascia attivo "Enable phone confirmations" (conferma del numero via SMS)
+   Finché non è attivo, chi sceglie "Telefono" vede un messaggio che lo invita
+   a usare l'email: la registrazione con email continua a funzionare.
+
+2c) PROTEZIONE DAI BOT - CAPTCHA (facoltativo, consigliato)
+   Blocca i programmi automatici che creano account finti o provano password
+   a raffica. Si usa Cloudflare Turnstile: gratuito, di solito non chiede niente
+   (compare solo un piccolo riquadro "Verifica" sopra il pulsante Accedi).
+   RISPETTA L'ORDINE dei passaggi: se attivi prima Supabase (passo C) senza aver
+   messo la chiave nell'app (passo B), nessuno riesce più ad accedere.
+   A. CLOUDFLARE: crea la chiave
+      - Vai su https://dash.cloudflare.com e crea un account gratuito
+      - Menu a sinistra "Turnstile" -> "Add widget"
+      - Widget name: BirdLine
+      - Hostname: il dominio dell'app SENZA https:// e senza cartelle,
+        es.  TUONOME.github.io   (aggiungi anche  localhost  se provi l'app sul PC)
+      - Widget Mode: "Managed" -> "Create"
+      - Ti dà due chiavi: "Site Key" (pubblica) e "Secret Key" (segreta)
+   B. APP: metti la chiave PUBBLICA
+      - Apri config.js e incolla la Site Key tra gli apici:
+          turnstileSiteKey: '0x4AAAA....'
+      - Carica config.js su GitHub (Add file -> Upload files -> Commit changes)
+      - Aspetta 1-2 minuti, apri la pagina di accesso: sopra il pulsante Accedi
+        deve comparire il riquadro di Cloudflare. Accedi una volta per prova.
+   C. SUPABASE: attiva il controllo con la chiave SEGRETA
+      - Dashboard Supabase -> Authentication -> Attack Protection
+        (in alcune versioni: Settings -> Bot and Abuse Protection)
+      - Attiva "Enable Captcha protection", provider: "Turnstile by Cloudflare"
+      - Incolla la Secret Key e salva
+      - Prova di nuovo: esci dall'app e rientra. Se funziona, è fatto.
+   La Secret Key va SOLO su Supabase: mai in config.js né su GitHub.
+   Per togliere la protezione: prima disattivala su Supabase (C), poi svuota
+   turnstileSiteKey in config.js (B).
+
+3) INSTALLARLA SUL TELEFONO
+   - Android (Chrome): apri l'indirizzo -> menu (3 puntini) -> "Installa app"
+   - iPhone (Safari): apri l'indirizzo -> Condividi -> "Aggiungi alla schermata Home"
+   - Oppure: ingranaggio in alto a destra -> "Installa app" -> "Installa BirdLine"
+
+3b) INSTALLARLA SUL PC (Windows o Mac)
+   - Apri l'indirizzo GitHub dell'app con Google Chrome o Microsoft Edge
+   - Metodo facile: ingranaggio in alto a destra -> "Installa app" -> "Installa BirdLine"
+     -> conferma con "Installa"
+   - In alternativa: nella barra degli indirizzi, a destra, clicca l'icona
+     del monitor con la freccia (Chrome) o il quadratino con il "+" (Edge)
+     -> "Installa"
+   - BirdLine compare nel menu Start (e, se vuoi, sulla barra delle applicazioni:
+     tasto destro sull'icona -> "Aggiungi alla barra delle applicazioni")
+   - Si apre in una sua finestra, senza barra del browser, come un programma
+   - Dati: con lo stesso account vedi gli stessi dati su PC e telefono.
+     Senza account i dati restano solo su quel dispositivo
+     (Impostazioni -> Esporta dati ne salva una copia in un file).
+   - Per disinstallarla: apri BirdLine -> menu ⋮ in alto -> "Disinstalla"
+
+4) METTERLA SUL PLAY STORE (facoltativo)
+   - Vai su https://www.pwabuilder.com e incolla l'indirizzo GitHub dell'app
+   - Scegli "Android" -> scarichi il pacchetto (.aab) da caricare su Google Play Console
+   - Serve un account sviluppatore Google (25 dollari, una volta sola)
+
+QUANDO MODIFICHI L'APP
+   - Prima di caricare: in sw.js cambia il numero in CACHE = 'birdline-v18'
+     (poi v19, ecc.) così i telefoni scaricano subito la versione nuova
+   - Apri il repository su GitHub -> "Add file" -> "Upload files"
+   - Trascina di nuovo tutto il contenuto della cartella (Ctrl+A) e premi
+     "Commit changes": i file con lo stesso nome vengono sostituiti, quelli
+     nuovi vengono aggiunti. Dopo 1-2 minuti l'app online è aggiornata
+     (lo stato si vede nella scheda "Actions" del repository: pallino verde = fatto)
+   - Sicurezza: ogni pagina .html ha in cima una riga "Content-Security-Policy"
+     con l'elenco dei siti da cui può caricare cose (Supabase, jsdelivr,
+     Cloudflare, immagini del negozio). Se cambi progetto Supabase o aggiungi
+     un servizio esterno, aggiungilo in quella riga in TUTTE le pagine,
+     altrimenti il browser lo blocca.
+   - Se hai eliminato un file dalla cartella, su GitHub non sparisce da solo:
+     aprilo nel repository -> menu "..." -> "Delete file"
+   - Carica SEMPRE tutta la cartella, compresi:
+       ui.js, bl-core.js, bl-nav.js, bl-allevamento.js, promo-prodotti.json, config.js, app-common.js, migrate.js, paco.js,
+       allevamento.html, scheda.html, le cartelle img/, icons/ e lang/
+     senza questi file non funzionano impostazioni, calendario, Paco e traduzioni
+   - La cartella supabase/ NON serve al sito (si può caricare, non dà fastidio):
+     contiene Paco con l'AI e le notifiche ad app chiusa, vedi
+     supabase/LEGGIMI-SUPABASE.txt
+
+NOVITÀ DELLA VERSIONE 2.0 · ALLEVAMENTO (Home -> riquadro "Allevamento")
+   - Statistiche -> Consanguineità: quanto sono imparentati gli animali, calcolata
+     da padre, madre e nonni dell'albero genealogico (se il genitore è un animale
+     salvato, scrivi il suo nome o numero di anello/microchip). C'è anche
+     "Verifica una coppia": scegli maschio e femmina e vedi la consanguineità dei figli.
+   - Coppie e covate/cucciolate: fertilità, schiusa e svezzamento per coppia;
+     promemoria automatici nel Calendario (schiusa/parto previsto, speratura o ecografia).
+   - Registro di carico e scarico, con intestazione dell'allevamento e stampa in PDF.
+   - Etichette con codice QR per gabbie e voliere: il QR apre la scheda dell'animale
+     (scheda.html). Stampale aprendo l'app dal suo indirizzo GitHub, non dalla cartella
+     sul computer: il QR contiene l'indirizzo da cui stampi.
+   - I nuovi dati (coppie, registro) restano sul dispositivo come promemoria e obiettivi
+     e sono compresi in Impostazioni -> Esporta dati.
+
+NOVITÀ DELLA VERSIONE 2.0 · HOME, STATISTICHE E CALENDARIO
+   - Barra in basso e pubblicità su tutte le schermate: la pubblicità mostra un prodotto
+     a caso del negozio La Voliera di Barbiani (si chiude con la X, dopo un minuto ne arriva un altro).
+     Per avere i prodotti sempre aggiornati pubblica anche:
+       supabase functions deploy voliera-prodotti --no-verify-jwt
+     (senza, l'app usa l'elenco incluso in promo-prodotti.json, 1106 prodotti di dicembre 2026)
+   - Home con
+     preferiti (stella accanto all'animale), obiettivi personali e suggerimenti di Paco
+   - Statistiche per settimana/mese/anno, confronto tra periodi, per categoria,
+     grafici a torta, a barre e andamento storico, esportazione in PDF
+     (il pulsante apre la stampa: scegli «Salva come PDF»)
+   - Calendario: promemoria programmabili (una volta, ogni giorno/settimana/mese/anno)
+   - Impostazioni: notifiche, colore/icona/visibilità delle categorie, cestino (30 giorni)
+   - Paco risponde sulle tue statistiche e sui tuoi dati (riepiloghi, analisi, consigli)
+   - Per far usare i dati anche all'intelligenza artificiale di Paco ripubblica la funzione:
+       supabase functions deploy paco
+     (senza questo passaggio Paco risponde comunque alle domande sui dati, senza AI)
+
+NOVITÀ DELLA VERSIONE 2.0 · CATEGORIE
+   - Le app "Cani e Gatti" e "Rettili e Roditori" sono ora divise in Cani, Gatti,
+     Rettili e Roditori, più le nuove Pesci e Invertebrati. La prima volta che
+     apri una nuova categoria, i tuoi animali vengono copiati in automatico
+     dalla vecchia app (i vecchi indirizzi portano alla scelta delle categorie).

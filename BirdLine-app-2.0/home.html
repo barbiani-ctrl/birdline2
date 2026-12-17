@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<!-- sicurezza: siti da cui la pagina può caricare risorse (se cambi progetto Supabase, cambia anche qui) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://lavolieradibarbiani.it https://www.lavolieradibarbiani.it; connect-src 'self' https://fcsosjlbkcwuxicvqcxl.supabase.co wss://fcsosjlbkcwuxicvqcxl.supabase.co; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script src="ui.js"></script>
+<script src="bl-core.js"></script>
+<script src="bl-allevamento.js"></script>
+<script src="lang/home.js"></script>
+<script src="lang/dashboard.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BirdLine | Home</title>
+<meta name="theme-color" content="#6b81da">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BirdLine">
+<style>
+  /* Colori originali BirdLine — i colori base stanno in theme-originale.css */
+  *{box-sizing:border-box;}
+  body{margin:0;color:var(--em-text);min-height:100vh;line-height:1.5;font-size:15px;
+    padding:18px 16px calc(96px + env(safe-area-inset-bottom));}
+  .wrap{max-width:920px;margin:0 auto;}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
+  .top img{height:42px;width:auto;}
+  .who{font-size:.76rem;color:var(--em-text-2);text-align:end;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .who a{color:var(--em-eucalyptus);font-weight:600;}
+  h1{font-size:1.4rem;font-weight:600;letter-spacing:-.01em;color:var(--em-eucalyptus);margin:0 0 14px;}
+  h2{font-size:1rem;font-weight:600;color:var(--em-eucalyptus);margin:0 0 12px;}
+  .view{display:none;}
+  .view.on{display:block;animation:viewIn .32s var(--em-ease) both;}
+  .view.on > *{animation:rise .4s var(--em-ease) both;}
+  .view.on > *:nth-child(2){animation-delay:.03s;} .view.on > *:nth-child(3){animation-delay:.06s;}
+  .view.on > *:nth-child(4){animation-delay:.09s;} .view.on > *:nth-child(n+5){animation-delay:.12s;}
+  @keyframes viewIn{from{opacity:0;}to{opacity:1;}}
+  @keyframes rise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+  @media (prefers-reduced-motion:reduce){.view.on,.view.on > *{animation:none;}}
+  .bl-ic{flex-shrink:0;}
+
+  /* collegamenti rapidi */
+  .quick{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 16px;padding:2px 16px 6px;scrollbar-width:none;}
+  .quick::-webkit-scrollbar{display:none;}
+  .quick a,.quick button{flex-shrink:0;display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:999px;border:1px solid var(--em-border);
+    background:var(--em-white);color:var(--em-eucalyptus);font:600 .84rem var(--em-font);text-decoration:none;cursor:pointer;box-shadow:var(--em-shadow);
+    transition:transform .15s var(--em-ease), box-shadow .15s var(--em-ease);}
+  .quick a:hover,.quick button:hover{transform:translateY(-1px);box-shadow:var(--em-shadow-lg);}
+  .quick a:active,.quick button:active{transform:scale(.97);}
+  .quick .qmain{background:#ee5f5a;border-color:#ee5f5a;color:#fff;}
+  .quick .cq .bl-ic{color:var(--c);}
+
+  /* dashboard */
+  .dash{display:grid;grid-template-columns:1fr;gap:14px;margin-bottom:6px;}
+  @media(min-width:760px){.dash{grid-template-columns:1fr 1fr;}}
+  .dash .card{margin:0;}
+  .card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;}
+  .card-h h2{margin:0;display:flex;align-items:center;gap:7px;}
+  .card-h a,.card-h button.link{font-size:.78rem;font-weight:600;color:var(--em-eucalyptus);text-decoration:none;background:none;border:none;cursor:pointer;padding:4px;font-family:inherit;}
+  .ri{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--em-border);font-size:.86rem;text-decoration:none;color:inherit;}
+  .ri:first-of-type{border-top:none;}
+  .ri .tx{flex:1;min-width:0;}
+  .ri .tx b{display:block;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ri .tx small{display:block;color:var(--em-text-2);font-size:.75rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .ri .when{font-size:.74rem;color:var(--em-text-2);white-space:nowrap;}
+  .ri.alert .tx b{color:#b8403c;white-space:normal;}
+  .ci{width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+    color:var(--c,#6b81da);background:color-mix(in srgb,var(--c,#6b81da) 13%,transparent);}
+  .ci .bl-ic{width:18px;height:18px;vertical-align:0;}
+  .ci.sm{width:22px;height:22px;border-radius:7px;} .ci.sm .bl-ic{width:13px;height:13px;}
+  .ci.lg{width:44px;height:44px;border-radius:10px;} .ci.lg .bl-ic{width:24px;height:24px;}
+  .nbanner{display:flex;align-items:center;gap:10px;background:var(--em-mist);border-radius:10px;padding:9px 10px;margin-bottom:8px;font-size:.8rem;}
+  .nbanner span{flex:1;}
+  .mini{border:none;border-radius:9px;padding:7px 11px;background:var(--em-eucalyptus);color:#fff;font:600 .78rem var(--em-font);cursor:pointer;white-space:nowrap;}
+  .mini.ghost{background:var(--em-mist);color:var(--em-eucalyptus);}
+  .muted{color:var(--em-text-2);font-size:.82rem;margin:4px 0;}
+  .pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;}
+  details.sum{margin-top:10px;border-top:1px solid var(--em-border);padding-top:8px;font-size:.84rem;}
+  details.sum summary{cursor:pointer;font-weight:600;color:var(--em-eucalyptus);}
+  details.sum div{margin-top:6px;line-height:1.55;}
+  .goal{padding:9px 0;border-top:1px solid var(--em-border);}
+  .goal:first-of-type{border-top:none;}
+  .goal .gh{display:flex;align-items:center;gap:8px;font-size:.85rem;}
+  .goal .gh b{flex:1;font-weight:600;}
+  .goal .gh .n{font-variant-numeric:tabular-nums;font-weight:600;}
+  .goal .gh button{border:none;background:none;color:var(--em-text-2);cursor:pointer;font-size:1rem;padding:2px 4px;}
+  .gbar{height:8px;border-radius:999px;background:var(--em-mist);margin-top:6px;overflow:hidden;}
+  .gbar i{display:block;height:100%;border-radius:999px;background:#6b81da;transition:width .6s var(--em-ease);}
+  .goal.done .gbar i{background:#4C8C55;}
+  .goal small{display:block;font-size:.72rem;color:var(--em-text-2);margin-top:3px;}
+  .gform{display:none;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--em-border);}
+  .gform.on{display:grid;}
+  .gform label{display:flex;flex-direction:column;gap:3px;font-size:.74rem;color:var(--em-text-2);font-weight:500;}
+  .gform .full{grid-column:1/-1;}
+  .gform input,.gform select,.rform input,.rform select{padding:9px 10px;border-radius:9px;border:1px solid var(--em-border);background:var(--em-white);
+    color:var(--em-text);font:16px var(--em-font);width:100%;min-width:0;}
+
+  /* dati iniziali */
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:16px 0;}
+  @media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr);}}
+  .stat{background:var(--em-white);border:1px solid var(--em-border);border-radius:12px;padding:12px 14px;box-shadow:var(--em-shadow);
+    border-inline-start:3px solid var(--em-sage);}
+  .stat b{display:block;font-size:1.5rem;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums;}
+  .stat span{font-size:.74rem;font-weight:500;color:var(--em-eucalyptus);}
+  .stat .dl{display:inline-block;font-size:.7rem;font-weight:600;margin-top:3px;color:var(--em-text-2);}
+  .stat .dl.up{color:#2f6b38;} .stat .dl.down{color:#b8403c;}
+
+  /* ricerca e due elenchi */
+  .tools{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+  .tools .sels{display:flex;gap:8px;}
+  .tools input,.tools select{border-radius:10px;border:1px solid var(--em-border);background:var(--em-white);color:var(--em-text);
+    font-size:16px;font-family:inherit;}
+  .tools input{width:100%;padding:11px 14px;}
+  .tools select{flex:1;min-width:0;padding:10px 10px;cursor:pointer;}
+  .tools input:focus,.tools select:focus{outline:none;border-color:var(--em-sage);box-shadow:var(--em-focus);}
+
+  /* elenco animali */
+  .list{display:flex;flex-direction:column;gap:10px;}
+  .item{background:var(--em-white);border:1px solid var(--em-border);border-radius:12px;overflow:hidden;transition:box-shadow .2s var(--em-ease);}
+  .item:hover{box-shadow:var(--em-shadow);}
+  .head{display:flex;align-items:center;gap:10px;padding:11px 12px;cursor:pointer;}
+  .item.open .head{background:var(--em-mist);}
+  .ph{width:44px;height:44px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.4rem;
+    background:var(--em-mist);border:1px solid var(--em-border);overflow:hidden;}
+  .ph img{width:100%;height:100%;object-fit:cover;}
+  .main{flex:1;min-width:0;}
+  .name{font-weight:600;color:var(--em-eucalyptus);display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .meta{font-size:.78rem;color:var(--em-text-2);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .badge{font-size:.62rem;font-weight:500;padding:2px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em;
+    color:var(--em-eucalyptus);border:1px solid var(--em-sage);}
+  .badge.out{background:var(--em-fog);border-color:var(--em-fog);color:var(--em-text);}
+  .fav{border:none;background:none;cursor:pointer;color:var(--em-fog);padding:6px;border-radius:50%;display:flex;transition:transform .2s var(--em-ease),color .2s;}
+  .fav:hover{color:#f2a600;}
+  .fav.on{color:#f2a600;}
+  .fav.on .bl-ic{fill:currentColor;}
+  .fav.pop{animation:favPop .35s var(--em-ease);}
+  @keyframes favPop{50%{transform:scale(1.35);}}
+  .chev{color:var(--em-sage);font-size:.8rem;transition:transform .25s var(--em-ease);}
+  .item.open .chev{transform:rotate(180deg);}
+  .det{display:none;padding:8px 12px 14px;border-top:1px solid var(--em-border);font-size:.86rem;}
+  .item.open .det{display:block;animation:rise .25s var(--em-ease);}
+  .row{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:8px;flex-wrap:wrap;}
+  .row:nth-child(even){background:var(--em-mist);}
+  .row .k{color:var(--em-text-2);font-weight:500;font-size:.8rem;} .row .v{font-weight:500;text-align:right;}
+  .open-btn{display:inline-block;margin-top:12px;background:var(--em-eucalyptus);color:#fff;text-decoration:none;font-weight:500;font-size:.84rem;
+    padding:9px 16px;border-radius:10px;}
+  .empty{text-align:center;color:var(--em-text-2);padding:36px 16px;background:var(--em-white);border-radius:12px;border:1px dashed var(--em-fog);}
+  .empty .e{font-size:2rem;display:block;margin-bottom:6px;}
+
+  /* statistiche */
+  .card{background:var(--em-white);border:1px solid var(--em-border);border-radius:12px;padding:14px 14px 12px;margin-bottom:14px;box-shadow:var(--em-shadow);}
+  .st-ctrl{display:flex;flex-direction:column;gap:10px;margin-bottom:14px;}
+  .seg{display:flex;background:var(--em-mist);border-radius:11px;padding:3px;gap:3px;}
+  .seg button{flex:1;border:none;background:none;border-radius:9px;padding:8px 6px;font:600 .84rem var(--em-font);color:var(--em-text-2);cursor:pointer;transition:background .2s,color .2s;}
+  .seg button.on{background:var(--em-white);color:var(--em-eucalyptus);box-shadow:0 1px 4px rgba(139,158,232,.25);}
+  .pnav{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+  .pnav strong{font-weight:600;color:var(--em-eucalyptus);text-transform:capitalize;text-align:center;flex:1;}
+  .st-ctrl .sels{display:flex;gap:8px;}
+  .st-ctrl select{flex:1;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid var(--em-border);background:var(--em-white);color:var(--em-text);font:15px var(--em-font);}
+  .pdf-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--em-eucalyptus);background:var(--em-white);color:var(--em-eucalyptus);
+    border-radius:10px;padding:10px 14px;font:600 .88rem var(--em-font);cursor:pointer;}
+  .pdf-btn:hover{background:var(--em-mist);}
+  @media(min-width:760px){.st-ctrl{flex-direction:row;flex-wrap:wrap;align-items:center;}.st-ctrl .seg{flex:0 0 260px;}.st-ctrl .pnav{flex:1 1 220px;}.st-ctrl .sels{flex:1 1 320px;}}
+  .hero{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}
+  @media(min-width:640px){.hero{grid-template-columns:2fr 1fr 1fr 1fr 1fr;}}
+  .hero .big{grid-column:1/-1;background:var(--em-eucalyptus);color:#fff;border-radius:12px;padding:14px 16px;box-shadow:var(--em-shadow);}
+  @media(min-width:640px){.hero .big{grid-column:auto;}}
+  .hero .big b{display:block;font-size:2.2rem;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums;}
+  .hero .big span{font-size:.8rem;opacity:.92;}
+  .hero .big .dl{display:inline-block;margin-top:6px;font-size:.74rem;font-weight:600;background:rgba(255,255,255,.18);padding:2px 8px;border-radius:999px;}
+  .hero .big small{display:block;font-size:.72rem;opacity:.85;margin-top:6px;}
+  .hero .stat{margin:0;}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.76rem;color:var(--em-text-2);margin-bottom:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .legend i{width:10px;height:10px;border-radius:3px;display:inline-block;}
+  .cols2{display:flex;align-items:flex-end;gap:2px;height:160px;border-bottom:1px solid var(--em-border);position:relative;}
+  .cols2 .grid{position:absolute;left:0;right:0;border-top:1px dashed var(--em-border);font-size:.62rem;color:var(--em-text-2);pointer-events:none;}
+  .cols2 .grid span{position:absolute;top:-8px;left:0;background:var(--em-white);padding-right:3px;}
+  .cols2 .b{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:2px;height:100%;cursor:default;border-radius:4px;position:relative;z-index:1;}
+  .cols2 .b:hover{background:var(--em-mist);}
+  .cols2 .b i{display:block;width:min(44%,16px);border-radius:3px 3px 0 0;transition:height .5s var(--em-ease);}
+  .cols2 .b i.c{background:#6b81da;} .cols2 .b i.p{background:#c5cdee;}
+  .xl{display:flex;gap:2px;margin-top:4px;}
+  .xl span{flex:1;text-align:center;font-size:.64rem;color:var(--em-text-2);white-space:nowrap;overflow:visible;}
+  .cmp{width:100%;border-collapse:collapse;font-size:.84rem;}
+  .cmp th{font-weight:600;color:var(--em-text-2);font-size:.72rem;text-align:end;padding:6px 6px;border-bottom:1px solid var(--em-border);}
+  .cmp th:first-child,.cmp td:first-child{text-align:start;}
+  .cmp td{padding:8px 6px;border-bottom:1px solid var(--em-border);text-align:end;font-variant-numeric:tabular-nums;}
+  .cmp tr:last-child td{border-bottom:none;font-weight:600;}
+  .cmp .up{color:#2f6b38;font-weight:600;} .cmp .down{color:#b8403c;font-weight:600;}
+  .donut-w{display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
+  .donut{width:150px;height:150px;flex-shrink:0;}
+  .donut circle.s{transition:stroke-width .15s;cursor:default;}
+  .donut circle.s:hover{stroke-width:7;}
+  .donut text{font-family:var(--em-font);fill:var(--em-text);}
+  .dleg{flex:1;min-width:170px;display:flex;flex-direction:column;gap:6px;font-size:.84rem;}
+  .dleg div{display:flex;align-items:center;gap:8px;}
+  .dleg i{width:11px;height:11px;border-radius:3px;flex-shrink:0;}
+  .dleg span{flex:1;}
+  .dleg b{font-variant-numeric:tabular-nums;font-weight:600;}
+  .dleg em{font-style:normal;color:var(--em-text-2);font-size:.74rem;min-width:3.4ch;text-align:end;}
+  .bars{display:flex;flex-direction:column;gap:8px;}
+  .bar{display:grid;grid-template-columns:minmax(92px,32%) 1fr auto;align-items:center;gap:8px;font-size:.84rem;}
+  .bar .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px;}
+  .bar .track{height:12px;border-radius:0 4px 4px 0;background:transparent;position:relative;}
+  .bar .fill{height:100%;border-radius:0 4px 4px 0;background:#6b81da;min-width:2px;transition:width .6s var(--em-ease);}
+  .bar .num{font-variant-numeric:tabular-nums;font-weight:600;min-width:2ch;text-align:end;}
+  .line svg{display:block;max-width:100%;height:auto;overflow:visible;}
+  .line text{font-family:var(--em-font);font-size:10.5px;fill:var(--em-text-2);}
+  .line .pt circle.hit{fill:transparent;}
+  .line .pt:hover circle.dot2{r:5.5;}
+  .st-grid{display:grid;grid-template-columns:1fr;gap:0 14px;}
+  @media(min-width:760px){.st-grid{grid-template-columns:1fr 1fr;}}
+  .hint{font-size:.76rem;color:var(--em-text-2);margin:8px 0 0;}
+  #blTip{position:fixed;z-index:9999;pointer-events:none;background:#2b2f45;color:#fff;font:500 .76rem/1.35 var(--em-font);padding:6px 9px;border-radius:8px;
+    box-shadow:0 6px 18px rgba(0,0,0,.2);opacity:0;transition:opacity .12s;max-width:240px;white-space:pre-line;left:0;top:0;}
+  #blTip.on{opacity:1;}
+  #printHead{display:none;}
+
+  /* calendario */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .cal-head strong{font-size:1.02rem;font-weight:600;color:var(--em-eucalyptus);text-transform:capitalize;}
+  .cal-nav{width:38px;height:38px;border-radius:50%;border:1px solid var(--em-border);background:var(--em-white);color:var(--em-eucalyptus);
+    font-size:1.3rem;line-height:1;cursor:pointer;flex-shrink:0;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .cal-wd{margin-bottom:4px;}
+  .cal-wd span{text-align:center;font-size:.68rem;font-weight:600;color:var(--em-text-2);text-transform:uppercase;}
+  .cal-d{aspect-ratio:1;border:1px solid transparent;border-radius:10px;background:var(--em-mist);display:flex;flex-direction:column;align-items:center;
+    justify-content:center;gap:2px;font-size:.86rem;font-weight:500;color:var(--em-text);cursor:pointer;padding:0;font-family:inherit;transition:transform .12s;}
+  .cal-d:active{transform:scale(.94);}
+  .cal-d.empty{background:none;cursor:default;}
+  .cal-d.today{border-color:#6b81da;color:var(--em-eucalyptus);font-weight:700;}
+  .cal-d.sel{background:#6b81da;color:#fff;}
+  .cal-d .dots{display:flex;gap:2px;height:6px;}
+  .dot{display:inline-block;width:6px;height:6px;border-radius:50%;}
+  .dot.t{background:#5C6FC2;} .dot.n{background:#4C8C55;} .dot.b{background:#ee5f5a;} .dot.r{background:#e0a100;}
+  .cal-d.sel .dot{box-shadow:0 0 0 1.5px #fff;}
+  .cal-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:.74rem;color:var(--em-text-2);}
+  .cal-legend span{display:inline-flex;align-items:center;gap:5px;}
+  #calDay h2{text-transform:capitalize;}
+  .ev{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--em-border);font-size:.88rem;}
+  .ev:first-of-type{border-top:none;}
+  .ev .tx{flex:1;min-width:0;}
+  .ev .tx b{font-weight:600;}
+  .ev .tx small{display:block;color:var(--em-text-2);font-size:.76rem;}
+  .ev.done .tx b{text-decoration:line-through;color:var(--em-text-2);}
+  .ev a{font-size:.76rem;color:var(--em-eucalyptus);font-weight:600;white-space:nowrap;text-decoration:none;}
+  .cal-open{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .cal-open a{display:inline-flex;align-items:center;gap:5px;font-size:.78rem;padding:4px 10px 4px 4px;border-radius:999px;border:1px solid var(--em-border);color:var(--em-eucalyptus);text-decoration:none;background:var(--em-white);}
+  .t-title{margin-top:22px;}
+  .sec-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:22px 0 12px;scroll-margin-top:12px;}
+  .sec-h h2{margin:0;}
+  .rform{display:none;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;padding-bottom:12px;border-bottom:1px solid var(--em-border);}
+  .rform.on{display:grid;animation:rise .25s var(--em-ease);}
+  .rform label{display:flex;flex-direction:column;gap:3px;font-size:.74rem;color:var(--em-text-2);font-weight:500;}
+  .rform .full,.rform .btns{grid-column:1/-1;}
+  .rem{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--em-border);font-size:.86rem;}
+  .rem:first-of-type{border-top:none;}
+  .rem .tx{flex:1;min-width:0;}
+  .rem .tx b{display:block;font-weight:600;}
+  .rem .tx small{display:block;font-size:.75rem;color:var(--em-text-2);}
+  .rem.past{opacity:.55;}
+  .rem button{border:none;background:none;color:var(--em-text-2);cursor:pointer;font-size:1rem;padding:4px 6px;border-radius:8px;}
+  .rem button:hover{background:var(--em-mist);color:#b8403c;}
+
+  /* timer */
+  .field{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+  .field label{font-size:.8rem;font-weight:500;color:var(--em-text-2);}
+  .field input{padding:11px 13px;border-radius:10px;border:1px solid var(--em-border);font-size:16px;font-family:inherit;background:var(--em-white);color:var(--em-text);}
+  .field input:focus{outline:none;border-color:var(--em-sage);box-shadow:var(--em-focus);}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;}
+  .btn{flex:1;border:none;border-radius:10px;padding:12px 14px;font-weight:600;font-size:.92rem;cursor:pointer;font-family:inherit;transition:transform .12s, filter .15s;}
+  .btn:active{transform:scale(.98);}
+  .btn:hover{filter:brightness(1.05);}
+  .btn.go{background:var(--em-eucalyptus);color:#fff;}
+  .btn.del{background:rgba(243,165,163,.20);color:#d75a56;}
+  .btn.ghost{background:var(--em-mist);color:var(--em-eucalyptus);}
+  .t-status{margin-top:14px;text-align:center;}
+  .t-status .left{font-size:2.2rem;font-weight:600;color:var(--em-eucalyptus);font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+  .t-status .when{font-size:.84rem;color:var(--em-text-2);}
+  .warn{color:#d75a56;font-size:.82rem;font-weight:600;margin:-4px 0 10px;display:none;}
+
+  /* barra in basso */
+  #blBottomNav{position:fixed;left:0;right:0;bottom:0;z-index:9500;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);
+    border-top:1px solid var(--em-border);box-shadow:0 -4px 16px rgba(139,158,232,.12);
+    display:flex;justify-content:space-around;align-items:flex-end;padding:6px 6px calc(6px + env(safe-area-inset-bottom));}
+  #blBottomNav button,#blBottomNav a{flex:1;max-width:110px;display:flex;flex-direction:column;align-items:center;gap:2px;border:none;background:none;
+    color:var(--em-text-2);font:500 .68rem var(--em-font);text-decoration:none;cursor:pointer;padding:4px 2px;border-radius:10px;}
+  #blBottomNav .ic{font-size:1.35rem;line-height:1.2;filter:grayscale(.6);opacity:.8;}
+  #blBottomNav .on{color:var(--em-eucalyptus);font-weight:700;}
+  #blBottomNav .on .ic{filter:none;opacity:1;}
+  #blBottomNav .plus .ic{width:54px;height:54px;margin-top:-26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:#ee5f5a;color:#fff;font-size:2rem;font-weight:400;filter:none;opacity:1;box-shadow:0 6px 16px rgba(238,95,90,.40);border:3px solid #fff;}
+  #blBottomNav .plus{color:#d75a56;font-weight:700;}
+  #blBottomNav button:focus-visible,#blBottomNav a:focus-visible{outline:none;box-shadow:var(--em-focus);}
+  /* Paco sopra la barra in basso */
+  html body #paco-panel{z-index:9600;}
+
+  /* esportazione PDF delle statistiche (stampa → «Salva come PDF») */
+  @media print{
+    @page{margin:14mm;}
+    html,body{background:#fff!important;filter:none!important;}
+    body{padding:0!important;font-size:12px;zoom:1!important;}
+    #blBottomNav,#paco-btn,#paco-panel,#blTopBar,#blTip,.top,.st-ctrl,.view:not(#view-stats),#blSetOverlay{display:none!important;}
+    #view-stats{display:block!important;animation:none!important;}
+    #view-stats *{animation:none!important;transition:none!important;}
+    #view-stats > h1{display:none;}
+    #printHead{display:block;margin-bottom:12px;border-bottom:2px solid #5C6FC2;padding-bottom:8px;}
+    #printHead img{height:34px;}
+    #printHead div{font-size:13px;color:#3A3550;margin-top:4px;}
+    .card,.hero > *{break-inside:avoid;box-shadow:none!important;}
+    .st-grid{grid-template-columns:1fr 1fr!important;}
+    .hero{grid-template-columns:2fr 1fr 1fr 1fr 1fr!important;}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+<link rel="stylesheet" href="theme-originale.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img src="img/birdline-logo.png" alt="BirdLine">
+    <div class="who" id="who"></div>
+  </div>
+
+  <!-- ===== HOME: riepilogo e i miei animali ===== -->
+  <section class="view on" id="view-home">
+    <h1>I miei animali</h1>
+    <div class="dash">
+      <div class="card" id="dFavs"></div>
+      <div class="card" id="dGoals"></div>
+      <div class="card" id="dBreed" style="grid-column:1/-1"></div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="tools">
+      <input type="search" id="q" placeholder="🔍 Cerca per nome, specie o razza..." autocomplete="off">
+      <div class="sels">
+        <select id="filtro" aria-label="Mostra"></select>
+        <select id="ord" aria-label="Ordina">
+          <option value="new">Più recenti</option>
+          <option value="old">Meno recenti</option>
+          <option value="az">Nome A-Z</option>
+        </select>
+      </div>
+    </div>
+    <div class="list" id="list"><div class="empty"><span class="e">⏳</span>Caricamento...</div></div>
+  </section>
+
+  <!-- ===== STATISTICHE ===== -->
+  <section class="view" id="view-stats">
+    <h1>Statistiche</h1>
+    <div id="printHead"><img src="img/birdline-logo.png" alt="BirdLine"><div id="printInfo"></div></div>
+    <div class="st-ctrl">
+      <div class="seg" id="sKind" role="group" aria-label="Periodo">
+        <button type="button" data-k="week">Settimana</button>
+        <button type="button" data-k="month" class="on">Mese</button>
+        <button type="button" data-k="year">Anno</button>
+      </div>
+      <div class="pnav">
+        <button type="button" class="cal-nav" id="sPrev" aria-label="Periodo precedente">‹</button>
+        <strong id="sLabel"></strong>
+        <button type="button" class="cal-nav" id="sNext" aria-label="Periodo successivo">›</button>
+      </div>
+      <div class="sels">
+        <select id="sCat" aria-label="Categoria"></select>
+        <select id="sCmp" aria-label="Confronta con">
+          <option value="prev">Confronta con il periodo precedente</option>
+          <option value="year">Confronta con lo stesso periodo dell'anno prima</option>
+          <option value="none">Nessun confronto</option>
+        </select>
+      </div>
+      <button type="button" class="pdf-btn" id="sPdf">⬇ Esporta PDF</button>
+    </div>
+    <div id="statsBody"></div>
+  </section>
+
+  <!-- ===== CALENDARIO (con promemoria programmabili e timer sotto) ===== -->
+  <section class="view" id="view-cal">
+    <h1>Calendario</h1>
+    <div class="card">
+      <div class="cal-head">
+        <button type="button" class="cal-nav" id="calPrev" aria-label="Mese precedente">‹</button>
+        <strong id="calTitle"></strong>
+        <button type="button" class="cal-nav" id="calNext" aria-label="Mese successivo">›</button>
+      </div>
+      <div class="cal-grid cal-wd" id="calWd"></div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div class="cal-legend"><span><i class="dot t"></i>Promemoria</span><span><i class="dot n"></i>Note</span><span><i class="dot b"></i>Compleanni</span><span><i class="dot r"></i>Programmati</span></div>
+    </div>
+    <div class="card" id="calDay"></div>
+
+    <div class="sec-h" id="remSec"><h2>🔔 Promemoria programmati</h2><button type="button" class="mini" id="remNew">+ Nuovo</button></div>
+    <div class="card">
+      <form class="rform" id="remForm" autocomplete="off">
+        <label class="full">Cosa devi ricordare?<input type="text" id="rTitle" maxlength="80" placeholder="es. Vermifugo ai cuccioli" required></label>
+        <label>Giorno<input type="date" id="rDate" required></label>
+        <label>Ora<input type="time" id="rTime" value="09:00" required></label>
+        <label>Ripeti<select id="rRepeat">
+          <option value="none">Una volta</option><option value="day">Ogni giorno</option><option value="week">Ogni settimana</option>
+          <option value="month">Ogni mese</option><option value="year">Ogni anno</option></select></label>
+        <label>Categoria<select id="rCat"></select></label>
+        <label class="full">Nota (facoltativa)<input type="text" id="rNote" maxlength="140" placeholder="es. 1 compressa ogni 10 kg"></label>
+        <div class="btns"><button type="submit" class="btn go">Salva promemoria</button><button type="button" class="btn ghost" id="rCancel">Annulla</button></div>
+      </form>
+      <div id="remList"></div>
+    </div>
+
+    <h2 class="t-title">⏱️ Timer promemoria</h2>
+    <div class="card">
+      <div class="field" id="fieldHours">
+        <label for="tHours">Tra quanto tempo è previsto il prossimo pasto (ore)?</label>
+        <input type="number" id="tHours" min="0" step="0.5" placeholder="es. 3" inputmode="decimal">
+      </div>
+      <div class="warn" id="tWarn">⚠️ Inserisci un numero di ore valido prima di attivare il timer.</div>
+      <div class="field">
+        <label for="tStart">Ora di inizio (facoltativa)</label>
+        <input type="time" id="tStart">
+      </div>
+      <div class="field">
+        <label for="tLabel">Per cosa ti serve? (facoltativo)</label>
+        <input type="text" id="tLabel" placeholder="es. pappa ai pulli" maxlength="80">
+      </div>
+      <div class="btns">
+        <button type="button" class="btn go" id="tSet">🔔 Attiva timer</button>
+        <button type="button" class="btn del" id="tClear">🗑️ Elimina timer</button>
+      </div>
+      <div class="t-status" id="tStatus"></div>
+    </div>
+    <p class="hint">Quando il tempo finisce ricevi una notifica sul telefono. Consenti le notifiche quando BirdLine te lo chiede.</p>
+  </section>
+</div>
+
+<nav id="blBottomNav" aria-label="Menu principale">
+  <button type="button" data-view="home" class="on"><span class="ic">🏠</span>Home</button>
+  <button type="button" data-view="stats"><span class="ic">📊</span>Statistiche</button>
+  <a href="hub.html" class="plus" aria-label="Aggiungi: scegli la categoria"><span class="ic">+</span>Aggiungi</a>
+  <button type="button" data-view="cal"><span class="ic">📅</span>Calendario</button>
+  <button type="button" id="navSettings"><span class="ic">⚙️</span>Impostazioni</button>
+</nav>
+<div id="blTip" role="tooltip"></div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm';
+const CFG = window.BL_CONFIG || {};
+const BL = window.BL;
+const SKIP_KEY = 'birdline_skip_auth';
+let supabase = null;
+try { supabase = createClient(CFG.supabaseUrl, CFG.supabaseAnonKey); window.supabase = supabase; } catch (e) {}
+
+/* ---------- accesso: senza account e senza "salta" si torna al login ---------- */
+let session = null;
+try { session = supabase ? (await supabase.auth.getSession()).data.session : null; } catch (e) {}
+let skipped = false;
+try { skipped = localStorage.getItem(SKIP_KEY) === '1'; } catch (e) {}
+const who = document.getElementById('who');
+if (session) {
+  const u = session.user || {};
+  who.textContent = u.email || (u.phone ? '+' + String(u.phone).replace(/^\+/, '') : '');
+} else if (skipped) {
+  who.innerHTML = '<span>Senza account</span> · <a href="index.html" id="goLogin">Accedi</a>';
+  document.getElementById('goLogin').onclick = () => { try { localStorage.removeItem(SKIP_KEY); } catch (e) {} };
+} else {
+  location.replace('index.html');
+}
+
+/* ---------- barra in basso ---------- */
+const VIEWS = ['home', 'stats', 'cal'];
+function showView(v) {
+  if (v === 'timer' || v === 'calendario') v = 'cal';   // vecchi collegamenti (es. notifica del timer)
+  if (!VIEWS.includes(v)) v = 'home';
+  if (v === 'cal') { renderCal(); renderReminders(); }
+  VIEWS.forEach(x => document.getElementById('view-' + x).classList.toggle('on', x === v));
+  document.querySelectorAll('#blBottomNav [data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === v));
+  if (v === 'stats') renderStats();
+  if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v);
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll('#blBottomNav [data-view]').forEach(b => b.onclick = () => showView(b.dataset.view));
+document.getElementById('navSettings').onclick = () => { if (window.BL_openSettings) window.BL_openSettings(); };
+
+/* ---------- utilità ---------- */
+const TIPO = {
+  volatili: { adulto: 'Adulto', pullo: 'Pullo' },
+  pesci: { adulto: 'Acqua dolce', pullo: 'Acqua marina' },
+  invertebrati: { adulto: 'Insetto / aracnide', pullo: 'Crostaceo / mollusco' }
+};
+const T = s => (window.BL_I18N ? window.BL_I18N.t(s) : s);
+const LANG = () => document.documentElement.lang || 'it';
+function readLocal(k) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+async function loadCloud() {
+  if (!supabase || !session) return null;
+  try {
+    const { data } = await supabase.from('user_data').select('content').eq('user_id', session.user.id).maybeSingle();
+    return data && data.content && data.content.__multiApp ? data.content : null;
+  } catch (e) { return null; }
+}
+const esc = BL.esc, ic = n => BL.icon(n);
+const ci = (c, sz) => `<span class="ci${sz ? ' ' + sz : ''}" style="--c:${c ? c.color : '#6b81da'}">${ic(c ? c.icon : 'paw')}</span>`;
+const cii = (name, color, sz) => `<span class="ci${sz ? ' ' + sz : ''}" style="--c:${color || '#6b81da'}">${ic(name)}</span>`;
+function fmtD(ts) { const d = new Date(ts); return isNaN(d) ? '' : d.toLocaleDateString('it-IT'); }
+function fmtDS(s) { if (!s) return ''; const p = String(s).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : s; }
+function age(s) {
+  if (!s) return '';
+  const b = new Date(s), n = new Date(); if (isNaN(b)) return '';
+  let m = (n.getFullYear() - b.getFullYear()) * 12 + n.getMonth() - b.getMonth(); if (n.getDate() < b.getDate()) m--;
+  if (m < 0) return ''; if (m < 1) return Math.max(0, Math.floor((n - b) / 864e5)) + ' giorni';
+  return m < 24 ? m + (m === 1 ? ' mese' : ' mesi') : Math.floor(m / 12) + ' anni';
+}
+const pad = n => String(n).padStart(2, '0');
+const hhmm = t => { const d = new Date(t); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+function dayLabel(t) {
+  const s = new Date(t); s.setHours(0, 0, 0, 0);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const diff = Math.round((s - today) / 864e5);
+  if (diff === 0) return T('oggi'); if (diff === 1) return T('domani'); if (diff === -1) return T('ieri');
+  return new Date(t).toLocaleDateString(LANG(), { weekday: 'short', day: 'numeric', month: 'short' });
+}
+async function askNotif() {
+  if ('Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (e) {} }
+  BL.pushSync();
+}
+
+/* ---------- tooltip per i grafici (mouse e tocco) ---------- */
+const tip = document.getElementById('blTip');
+let tipT = null;
+function showTip(el, x, y) {
+  tip.textContent = el.dataset.tip; tip.classList.add('on');
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.max(8, Math.min(innerWidth - r.width - 8, x - r.width / 2)) + 'px';
+  tip.style.top = Math.max(8, y - r.height - 14) + 'px';
+}
+document.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  const el = e.target.closest && e.target.closest('[data-tip]');
+  if (el) showTip(el, e.clientX, e.clientY); else tip.classList.remove('on');
+});
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest && e.target.closest('[data-tip]');
+  if (!el || e.pointerType === 'mouse') return;
+  showTip(el, e.clientX, e.clientY); clearTimeout(tipT); tipT = setTimeout(() => tip.classList.remove('on'), 2500);
+});
+window.addEventListener('scroll', () => tip.classList.remove('on'), { passive: true });
+
+/* ---------- dati di tutte le categorie (lettura in bl-core.js) ---------- */
+let CATS = BL.cats(true);
+let ALL = [];
+async function load() {
+  BL.setCloud(await loadCloud());
+  refresh();
+}
+function refresh() {
+  CATS = BL.cats(true);
+  ALL = BL.animals();
+  renderHead(); render(); renderDash();
+  const on = VIEWS.find(v => document.getElementById('view-' + v).classList.contains('on'));
+  if (on === 'stats') renderStats();
+  if (on === 'cal') { renderCal(); renderReminders(); }
+}
+document.addEventListener('bl:change', refresh);
+window.addEventListener('storage', e => { if (e.key && /^(nido_|birdline_)/.test(e.key)) refresh(); });
+
+/* ===================== DASHBOARD ===================== */
+function renderDash() { renderFavs(); renderGoals(); renderBreed(); }
+
+/* allevamento: coppie e covate, registro, etichette (pagina allevamento.html) */
+function renderBreed() {
+  const el = document.getElementById('dBreed'); if (!el || !window.BLA) return;
+  const pairs = BLA.pairs().filter(p => p.active !== false), up = BLA.upcoming(14);
+  let h = `<div class="card-h"><h2>🐣 Allevamento</h2><a href="allevamento.html#coppie">${esc(T('Apri'))} →</a></div>`;
+  h += up.length ? up.slice(0, 4).map(u => {
+      const b = BLA.breed(u.pair.cat), c = BL.cat(u.pair.cat), d = Math.round((u.due - Date.now()) / BL.DAY);
+      return `<a class="ri" href="allevamento.html#coppie">${ci(c)}<div class="tx"><b>${esc(T(b.due))} · ${esc(BLA.pairName(u.pair))}</b><small>${esc(T(c.title))} · ${esc(BLA.fmtDate(u.due))}</small></div>` +
+        `<span class="when">${d < 0 ? esc(T('in ritardo')) : d === 0 ? esc(T('oggi')) : esc(T('tra')) + ' ' + d + ' ' + esc(T(d === 1 ? 'giorno' : 'giorni'))}</span></a>`;
+    }).join('')
+    : `<p class="muted">${pairs.length ? pairs.length + ' ' + esc(T(pairs.length === 1 ? 'coppia attiva' : 'coppie attive')) + ', ' + esc(T('nessuna nascita prevista nei prossimi 14 giorni.')) : esc(T('Forma le coppie e segna covate e cucciolate: BirdLine calcola la data di nascita, ti avvisa e controlla la consanguineità.'))}</p>`;
+  h += `<div class="pills"><a class="mini ghost" style="text-decoration:none" href="allevamento.html#coppie">💞 ${esc(T('Coppie e covate'))}</a>` +
+    `<a class="mini ghost" style="text-decoration:none" href="allevamento.html#registro">📒 ${esc(T('Registro carico/scarico'))}</a>` +
+    `<a class="mini ghost" style="text-decoration:none" href="allevamento.html#etichette">🏷️ ${esc(T('Etichette QR'))}</a></div>`;
+  el.innerHTML = h;
+}
+
+/* preferiti */
+function renderFavs() {
+  const fav = BL.favs().animals.map(k => ALL.find(a => a._key === k)).filter(Boolean);
+  let h = `<div class="card-h"><h2>${ic('star')} Preferiti</h2>${fav.length ? `<button type="button" class="link" id="favAll">${esc(T('Vedi nell\'elenco'))}</button>` : ''}</div>`;
+  h += fav.length ? fav.slice(0, 6).map(a => {
+      const w = BL.lastWeight(a);
+      return `<a class="ri" href="${a._cat.page}">${a.photo ? `<span class="ci" style="overflow:hidden"><img src="${esc(a.photo)}" alt="" style="width:100%;height:100%;object-fit:cover"></span>` : ci(a._cat)}` +
+        `<div class="tx"><b>${esc(a.label || a.nome || T('Senza nome'))}</b><small>${esc(T(a._cat.title))}${a.species ? ' · ' + esc(a.species) : ''}${w ? ' · ' + esc(w.value) : ''}</small></div>${ic('arrowr')}</a>`;
+    }).join('')
+    : `<p class="muted">Tocca la stella accanto a un animale nell'elenco qui sotto per ritrovarlo subito qui.</p>`;
+  const el = document.getElementById('dFavs'); el.innerHTML = h;
+  const b = el.querySelector('#favAll'); if (b) b.onclick = () => { document.getElementById('filtro').value = 'fav'; render(); document.getElementById('q').scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+}
+
+/* obiettivi personali */
+function renderGoals() {
+  const gl = BL.goals(), ev = BL.activities();
+  let h = `<div class="card-h"><h2>${ic('target')} Obiettivi</h2><button type="button" class="link" id="gNew">+ Nuovo</button></div>`;
+  h += gl.length ? gl.map(g => {
+      const p = BL.goalProgress(g, ev), left = Math.max(0, Math.ceil((p.range.end - Date.now()) / BL.DAY)), done = p.done >= g.target;
+      return `<div class="goal${done ? ' done' : ''}"><div class="gh">${ic(done ? 'check' : 'target')}<b>${esc(BL.goalLabel(g))}</b>` +
+        `<span class="n">${p.done}/${g.target}</span><button type="button" data-gdel="${g.id}" aria-label="${esc(T('Elimina obiettivo'))}">✕</button></div>` +
+        `<div class="gbar" data-tip="${p.pct}%"><i style="width:${p.pct}%"></i></div>` +
+        `<small>${done ? esc(T('Obiettivo raggiunto!')) : esc(T('Mancano')) + ' ' + (g.target - p.done) + ' · ' + left + ' ' + esc(T(left === 1 ? 'giorno rimasto' : 'giorni rimasti'))}</small></div>`;
+    }).join('')
+    : `<p class="muted">Fissa un traguardo, per esempio 10 pesate a settimana o 30 pasti al mese, e segui i progressi.</p>`;
+  h += `<form class="gform" id="gForm">
+      <label>Cosa<select id="gType">${Object.keys(BL.GOAL_TYPES).map(k => `<option value="${k}">${esc(T(BL.GOAL_TYPES[k]))}</option>`).join('')}</select></label>
+      <label>Quante<input type="number" id="gTarget" min="1" max="999" value="10" inputmode="numeric" required></label>
+      <label>Ogni<select id="gPeriod"><option value="week">Settimana</option><option value="month">Mese</option></select></label>
+      <label>Categoria<select id="gCat"><option value="">Tutte</option>${BL.cats(false).map(c => `<option value="${c.key}">${esc(T(c.title))}</option>`).join('')}</select></label>
+      <div class="btns full"><button type="submit" class="btn go">Salva obiettivo</button><button type="button" class="btn ghost" id="gCancel">Annulla</button></div>
+    </form>`;
+  const el = document.getElementById('dGoals'); el.innerHTML = h;
+  const f = el.querySelector('#gForm');
+  el.querySelector('#gNew').onclick = () => f.classList.toggle('on');
+  el.querySelector('#gCancel').onclick = () => f.classList.remove('on');
+  f.onsubmit = e => {
+    e.preventDefault();
+    const target = parseInt(el.querySelector('#gTarget').value, 10);
+    if (!target || target < 1) return;
+    BL.addGoal({ type: el.querySelector('#gType').value, target, period: el.querySelector('#gPeriod').value, cat: el.querySelector('#gCat').value || null });
+  };
+  el.querySelectorAll('[data-gdel]').forEach(b => b.onclick = () => { if (confirm(T('Eliminare questo obiettivo?'))) BL.removeGoal(b.dataset.gdel); });
+}
+
+/* ---------- dati iniziali + primo elenco: stato e, sotto, le categorie ---------- */
+function renderHead() {
+  const tot = ALL.length, inS = ALL.filter(a => !a.venduto).length;
+  const cats = new Set(ALL.map(a => a._cat.key)).size;
+  document.getElementById('stats').innerHTML =
+    `<div class="stat"><b>${tot}</b><span>animali salvati</span></div>` +
+    `<div class="stat"><b>${inS}</b><span>in struttura</span></div>` +
+    `<div class="stat"><b>${tot - inS}</b><span>non più in struttura</span></div>` +
+    `<div class="stat"><b>${cats}</b><span>categorie usate</span></div>`;
+  const sel = document.getElementById('filtro'), prev = sel.value || 'all';
+  const cnt = k => ALL.filter(a => a._cat.key === k).length;
+  const nf = BL.favs().animals.filter(k => ALL.some(a => a._key === k)).length;
+  sel.innerHTML =
+    `<option value="all">${T('Tutti')} (${tot})</option>` +
+    `<option value="in">${T('In struttura')} (${inS})</option>` +
+    `<option value="out">${T('Non più in struttura')} (${tot - inS})</option>` +
+    `<option value="fav">${T('Preferiti')} (${nf})</option>` +
+    `<optgroup label="${esc(T('Categorie'))}">` +
+    CATS.filter(c => !c.hidden || cnt(c.key)).map(c => `<option value="cat:${c.key}">${T(c.title)} (${cnt(c.key)})</option>`).join('') +
+    `</optgroup>`;
+  sel.value = prev;
+  if (!sel.value) sel.value = 'all';
+}
+
+function render() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const f = document.getElementById('filtro').value || 'all', ord = document.getElementById('ord').value;
+  let list = ALL.filter(a =>
+    (f === 'all' || (f === 'in' && !a.venduto) || (f === 'out' && a.venduto) || (f === 'fav' && BL.isFav(a._key)) || f === 'cat:' + a._cat.key)
+    && (!q || [a.label, a.nome, a.species, a._cat.title, T(a._cat.title), a.note].join(' ').toLowerCase().includes(q)));
+  list.sort((a, b) => ord === 'az' ? String(a.label || '').localeCompare(String(b.label || ''), 'it')
+    : ord === 'old' ? (a.createdAt || 0) - (b.createdAt || 0) : (b.createdAt || 0) - (a.createdAt || 0));
+  const el = document.getElementById('list');
+  if (!ALL.length) { el.innerHTML = '<div class="empty"><span class="e">📭</span>Non hai ancora salvato nessun animale.<br>Premi + in basso, scegli una categoria e salva le schede.</div>'; return; }
+  if (!list.length) { el.innerHTML = '<div class="empty"><span class="e">🔎</span>Nessun animale trovato con questi filtri.</div>'; return; }
+  el.innerHTML = list.map(a => {
+    const peso = a.pesoLog && a.pesoLog.length ? a.pesoLog[a.pesoLog.length - 1].value : '';
+    const tipo = TIPO[a._cat.key] ? TIPO[a._cat.key][a.tipo || 'adulto'] : '';
+    const fav = BL.isFav(a._key);
+    const rows = [
+      ['Categoria', T(a._cat.title) + (tipo ? ' · ' + T(tipo) : '')],
+      ['Specie / razza', a.species], ['Data di nascita', a.dataNascita ? fmtDS(a.dataNascita) + (age(a.dataNascita) ? ' (' + age(a.dataNascita) + ')' : '') : ''],
+      ['Genere', a.genere], ['Ultimo peso', peso], ['Salvato il', fmtD(a.createdAt)], ['Note', a.note]
+    ].filter(r => r[1]);
+    return `<div class="item" style="border-inline-start:3px solid ${a._cat.color}">
+      <div class="head">
+        <div class="ph">${a.photo ? `<img src="${esc(a.photo)}" alt="">` : ci(a._cat, 'lg')}</div>
+        <div class="main">
+          <div class="name">${esc(a.label || a.nome || 'Senza nome')} <span class="badge${a.venduto ? ' out' : ''}">${a.venduto ? 'Non più in struttura' : 'In struttura'}</span></div>
+          <div class="meta">${esc(T(a._cat.title))}${a.species ? ' · ' + esc(a.species) : ''}${peso ? ' · ' + esc(peso) : ''}</div>
+        </div>
+        <button type="button" class="fav${fav ? ' on' : ''}" data-fav="${esc(a._key)}" aria-pressed="${fav}" aria-label="${esc(T(fav ? 'Togli dai preferiti' : 'Aggiungi ai preferiti'))}">${ic('star')}</button>
+        <span class="chev">▾</span>
+      </div>
+      <div class="det">
+        ${rows.map(r => `<div class="row"><span class="k">${esc(r[0])}</span><span class="v">${esc(r[1])}</span></div>`).join('')}
+        <a class="open-btn" href="${a._cat.page}">Apri in ${esc(T(a._cat.title))} →</a>
+      </div>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('.head').forEach(h => h.onclick = e => { if (!e.target.closest('.fav')) h.parentNode.classList.toggle('open'); });
+  el.querySelectorAll('[data-fav]').forEach(b => b.onclick = () => { b.classList.add('pop'); setTimeout(() => BL.toggleFav(b.dataset.fav), 180); });
+}
+['q', 'filtro', 'ord'].forEach(id => document.getElementById(id).addEventListener('input', render));
+
+/* ===================== STATISTICHE ===================== */
+// colori dei tipi di attività: palette categorica in ordine fisso
+const TYPE_COLOR = { animal: '#257de0', peso: '#f47230', pasto: '#00b894', cura: '#f2a600', nota: '#ee7fac' };
+const S = { kind: 'month', off: 0, cat: 'all', cmp: 'prev' };
+document.querySelectorAll('#sKind button').forEach(b => b.onclick = () => {
+  S.kind = b.dataset.k; S.off = 0;
+  document.querySelectorAll('#sKind button').forEach(x => x.classList.toggle('on', x === b));
+  renderStats();
+});
+document.getElementById('sPrev').onclick = () => { S.off--; renderStats(); };
+document.getElementById('sNext').onclick = () => { if (S.off < 0) { S.off++; renderStats(); } };
+document.getElementById('sCat').onchange = e => { S.cat = e.target.value; renderStats(); };
+document.getElementById('sCmp').onchange = e => { S.cmp = e.target.value; renderStats(); };
+document.getElementById('sPdf').onclick = exportPdf;
+
+function cmpRange(r) {
+  if (S.cmp === 'none') return null;
+  if (S.cmp === 'year' && S.kind !== 'year') {
+    const s = new Date(r.start), e = new Date(r.end); s.setFullYear(s.getFullYear() - 1); e.setFullYear(e.getFullYear() - 1);
+    const lang = LANG();
+    return { start: s.getTime(), end: e.getTime(), label: S.kind === 'month' ? s.toLocaleDateString(lang, { month: 'long', year: 'numeric' })
+      : s.toLocaleDateString(lang, { day: 'numeric', month: 'short' }) + ' – ' + new Date(e.getTime() - BL.DAY).toLocaleDateString(lang, { day: 'numeric', month: 'short', year: 'numeric' }) };
+  }
+  return BL.periodRange(S.kind, S.off - 1);
+}
+function buckets(r) {
+  const out = [], lang = LANG();
+  if (S.kind === 'year') {
+    for (let m = 0; m < 12; m++) { const s = new Date(new Date(r.start).getFullYear(), m, 1); out.push({ start: s.getTime(), end: new Date(s.getFullYear(), m + 1, 1).getTime(), label: s.toLocaleDateString(lang, { month: 'narrow' }), long: s.toLocaleDateString(lang, { month: 'long', year: 'numeric' }) }); }
+  } else {
+    for (let t = r.start; t < r.end;) {
+      const d = new Date(t), n = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1).getTime();
+      out.push({ start: t, end: n, label: S.kind === 'week' ? d.toLocaleDateString(lang, { weekday: 'short' }) : String(d.getDate()), long: d.toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }) });
+      t = n;
+    }
+  }
+  return out;
+}
+function delta(a, b) {
+  if (b == null) return '';
+  if (!b) return a ? `<span class="dl up">+${a}</span>` : `<span class="dl">=</span>`;
+  const p = Math.round((a - b) / b * 100);
+  return `<span class="dl ${p > 0 ? 'up' : p < 0 ? 'down' : ''}">${p > 0 ? '+' : ''}${p}%</span>`;
+}
+function barList(rows) {
+  const max = Math.max(1, ...rows.map(r => r[1]));
+  return '<div class="bars">' + rows.map(r =>
+    `<div class="bar" data-tip="${esc(r[0])}: ${r[1]}"><span class="lbl">${r[3] || ''}${esc(r[0])}</span>` +
+    `<span class="track"><span class="fill" style="display:block;width:${r[1] ? (r[1] / max * 100) : 0}%;${r[2] ? 'background:' + r[2] : ''}"></span></span>` +
+    `<span class="num">${r[1]}</span></div>`).join('') + '</div>';
+}
+function donut(rows, totalLabel) {
+  const tot = rows.reduce((s, r) => s + r[1], 0);
+  if (!tot) return `<p class="muted">Nessun dato in questo periodo.</p>`;
+  const R = 15.9155, gap = rows.filter(r => r[1]).length > 1 ? 0.8 : 0;
+  let acc = 0, segs = '';
+  rows.forEach(r => {
+    if (!r[1]) return;
+    const p = r[1] / tot * 100;
+    segs += `<circle class="s" cx="21" cy="21" r="${R}" fill="none" stroke="${r[2]}" stroke-width="6" stroke-dasharray="${Math.max(0.01, p - gap)} ${100 - p + gap}" stroke-dashoffset="${25 - acc}" data-tip="${esc(r[0])}: ${r[1]} (${Math.round(p)}%)"></circle>`;
+    acc += p;
+  });
+  return `<div class="donut-w"><svg class="donut" viewBox="0 0 42 42" role="img" aria-label="${esc(totalLabel)}: ${tot}">${segs}` +
+    `<text x="21" y="21" text-anchor="middle" font-size="7.5" font-weight="600" dy=".1em">${tot}</text>` +
+    `<text x="21" y="26.5" text-anchor="middle" font-size="2.9" style="fill:var(--em-text-2)">${esc(totalLabel)}</text></svg>` +
+    `<div class="dleg">${rows.filter(r => r[1]).map(r => `<div><i style="background:${r[2]}"></i><span>${esc(r[0])}</span><b>${r[1]}</b><em>${Math.round(r[1] / tot * 100)}%</em></div>`).join('')}</div></div>`;
+}
+function lineChart(id, pts, color, name) {
+  const box = document.getElementById(id); if (!box) return;
+  const W = Math.max(280, box.clientWidth || 320), H = 170, L = 30, Rr = 12, Tp = 14, B = 24;
+  const max = Math.max(1, ...pts.map(p => p.v)), nice = max <= 4 ? 4 : Math.ceil(max / 4) * 4;
+  const x = i => L + (pts.length === 1 ? 0 : i * (W - L - Rr) / (pts.length - 1)), y = v => Tp + (H - Tp - B) * (1 - v / nice);
+  let g = '';
+  for (let k = 0; k <= 4; k++) { const v = nice * k / 4; g += `<line x1="${L}" x2="${W - Rr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--em-border)" ${k ? 'stroke-dasharray="3 3"' : ''}/><text x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end">${v}</text>`; }
+  const path = pts.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p.v).toFixed(1)).join(' ');
+  const area = path + ` L${x(pts.length - 1).toFixed(1)} ${y(0)} L${x(0).toFixed(1)} ${y(0)} Z`;
+  const step = W < 420 ? 2 : 1;
+  const labels = pts.map((p, i) => ((pts.length - 1 - i) % step === 0) ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${esc(p.l)}</text>` : '').join('');
+  const dots = pts.map((p, i) => `<g class="pt" data-tip="${esc(p.long)}\n${esc(name)}: ${p.v}"><circle class="hit" cx="${x(i)}" cy="${y(p.v)}" r="14"/><circle class="dot2" cx="${x(i)}" cy="${y(p.v)}" r="4" fill="${color}" stroke="#fff" stroke-width="2"/></g>`).join('');
+  const last = pts[pts.length - 1];
+  box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(name)}">${g}` +
+    `<path d="${area}" fill="${color}" opacity=".10"/><path d="${path}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` +
+    `${labels}${dots}<text x="${x(pts.length - 1) - 8}" y="${y(last.v) - 9}" text-anchor="end" style="fill:var(--em-text);font-weight:600">${last.v}</text></svg>`;
+}
+
+function renderStats() {
+  const box = document.getElementById('statsBody');
+  const sc = document.getElementById('sCat');
+  sc.innerHTML = `<option value="all">${esc(T('Tutte le categorie'))}</option>` + CATS.filter(c => !c.hidden || ALL.some(a => a._cat.key === c.key))
+    .map(c => `<option value="${c.key}">${esc(T(c.title))}</option>`).join('');
+  sc.value = S.cat; if (!sc.value) { S.cat = 'all'; sc.value = 'all'; }
+  const cmpSel = document.getElementById('sCmp');
+  cmpSel.querySelector('[value="year"]').hidden = S.kind === 'year';
+  if (S.kind === 'year' && S.cmp === 'year') { S.cmp = 'prev'; cmpSel.value = 'prev'; }
+  const nx = document.getElementById('sNext'); nx.disabled = S.off >= 0; nx.style.opacity = S.off >= 0 ? '.35' : '';
+
+  const r = BL.periodRange(S.kind, S.off), c = cmpRange(r);
+  document.getElementById('sLabel').textContent = r.label;
+  const EV = BL.activities().filter(a => S.cat === 'all' || a.cat.key === S.cat);
+  const A = ALL.filter(a => S.cat === 'all' || a._cat.key === S.cat);
+
+  if (!ALL.length && !EV.length) { box.innerHTML = '<div class="empty"><span class="e">📊</span>Le statistiche compariranno quando avrai salvato i primi animali.</div>'; return; }
+
+  const n = BL.countIn(EV, r), nc = c ? BL.countIn(EV, c) : null;
+  const by = k => BL.countIn(EV, r, a => a.type === k), byc = k => c ? BL.countIn(EV, c, a => a.type === k) : null;
+  const typeKeys = Object.keys(BL.TYPES);
+
+  let h = `<div class="hero"><div class="big"><span>Attività registrate</span><b>${n}</b>` +
+    (c ? `<span class="dl">${delta(n, nc).replace(/<[^>]+>/g, '')} ${esc(T('rispetto a'))} ${esc(c.label)} (${nc})</span>` : '') +
+    `<small>${esc(T('Contatore totale'))}: ${EV.length} ${esc(T('attività registrate'))} · ${A.length} ${esc(T('animali'))}</small></div>` +
+    ['animal', 'peso', 'pasto', 'cura'].map(k => `<div class="stat" style="border-inline-start-color:${TYPE_COLOR[k]}"><b>${by(k)}</b><span>${esc(T(BL.TYPES[k].label))}</span><br>${delta(by(k), byc(k))}</div>`).join('') +
+    `</div>`;
+
+  // andamento nel periodo, con il periodo di confronto accanto
+  const bk = buckets(r), bkc = c ? buckets(c) : [];
+  const vals = bk.map(b => BL.countIn(EV, b)), valsc = bk.map((b, i) => bkc[i] ? BL.countIn(EV, bkc[i]) : 0);
+  const max = Math.max(1, ...vals, ...(c ? valsc : [0])), nice = max <= 4 ? 4 : Math.ceil(max / 4) * 4;
+  const every = bk.length > 14 ? 5 : 1;
+  h += `<div class="card"><h2>Andamento del periodo</h2>` +
+    (c ? `<div class="legend"><span><i style="background:#6b81da"></i>${esc(r.label)}</span><span><i style="background:#c5cdee"></i>${esc(c.label)}</span></div>` : '') +
+    `<div class="cols2">${[nice / 2, nice].map(v => `<div class="grid" style="bottom:${v / nice * 100}%"><span>${v}</span></div>`).join('')}` +
+    bk.map((b, i) => `<div class="b" data-tip="${esc(b.long)}: ${vals[i]}${c ? `\n${esc(bkc[i] ? bkc[i].long : c.label)}: ${valsc[i]}` : ''}">` +
+      `<i class="c" style="height:${vals[i] / nice * 100}%"></i>${c ? `<i class="p" style="height:${valsc[i] / nice * 100}%"></i>` : ''}</div>`).join('') +
+    `</div><div class="xl">${bk.map((b, i) => `<span>${(i % every === 0) ? esc(b.label) : ''}</span>`).join('')}</div></div>`;
+
+  // confronto tra periodi
+  if (c) {
+    const pc = (a, b) => { if (!b) return a ? '+' + a : '='; const p = Math.round((a - b) / b * 100); return (p > 0 ? '+' : '') + p + '%'; };
+    const cls = (a, b) => a > b ? 'up' : a < b ? 'down' : '';
+    h += `<div class="card"><h2>Confronto tra periodi</h2><table class="cmp"><thead><tr><th></th><th>${esc(r.label)}</th><th>${esc(c.label)}</th><th>${esc(T('Differenza'))}</th></tr></thead><tbody>` +
+      typeKeys.map(k => `<tr><td><i style="width:9px;height:9px;border-radius:2px;background:${TYPE_COLOR[k]};display:inline-block;margin-inline-end:7px"></i>${esc(T(BL.TYPES[k].label))}</td><td>${by(k)}</td><td>${byc(k)}</td><td class="${cls(by(k), byc(k))}">${pc(by(k), byc(k))}</td></tr>`).join('') +
+      `<tr><td>${esc(T('Totale'))}</td><td>${n}</td><td>${nc}</td><td class="${cls(n, nc)}">${pc(n, nc)}</td></tr></tbody></table></div>`;
+  }
+
+  h += `<div class="st-grid">`;
+  h += `<div class="card"><h2>Attività per tipo</h2>${donut(typeKeys.map(k => [T(BL.TYPES[k].label), by(k), TYPE_COLOR[k]]), T('attività'))}</div>`;
+  if (S.cat === 'all') {
+    const catRows = CATS.map(x => [T(x.title), BL.countIn(EV, r, a => a.cat.key === x.key), x.color, ci(x, 'sm')]).filter(x => x[1]);
+    h += `<div class="card"><h2>Attività per categoria</h2>${catRows.length ? barList(catRows) : '<p class="muted">Nessuna attività in questo periodo.</p>'}</div>`;
+    h += `<div class="card"><h2>Animali per categoria</h2>${donut(CATS.map(x => [T(x.title), ALL.filter(a => a._cat.key === x.key).length, x.color]), T('animali'))}</div>`;
+    const inCatRows = CATS.map(x => [T(x.title), A.filter(a => a._cat.key === x.key && !a.venduto).length, x.color, ci(x, 'sm')]).filter(x => x[1]);
+    h += `<div class="card"><h2>In struttura per categoria</h2>${inCatRows.length ? barList(inCatRows) : '<p class="hint">Nessun animale in struttura.</p>'}</div>`;
+  } else {
+    const cc = BL.cat(S.cat), inS = A.filter(a => !a.venduto).length;
+    h += `<div class="card"><h2>${ci(cc, 'sm')} ${esc(T(cc.title))}</h2>${barList([[T('In struttura'), inS, cc.color], [T('Non più in struttura'), A.length - inS, '#c5cdee'],
+      [T('Pesate'), A.reduce((s, a) => s + (a.pesoLog || []).length, 0), TYPE_COLOR.peso], [T('Pasti'), A.reduce((s, a) => s + (a.pastiLog || []).length, 0), TYPE_COLOR.pasto]])}</div>`;
+  }
+  const gen = {};
+  A.forEach(a => { const g = (a.genere || '').trim() || T('Non indicato'); gen[g] = (gen[g] || 0) + 1; });
+  const genRows = Object.entries(gen).sort((a, b) => b[1] - a[1]);
+  if (genRows.length) h += `<div class="card"><h2>Genere</h2>${barList(genRows)}</div>`;
+  h += `</div>`;
+
+  // consanguineità (dall'albero genealogico) e verifica di una coppia
+  if (window.BLA) h += `<div class="st-grid">${BLA.statsHtml(S.cat)}</div>`;
+
+  // andamento storico: ultimi 12 mesi
+  h += `<div class="card"><h2>Andamento storico · attività al mese</h2><div class="line" id="lnAct"></div></div>`;
+  h += `<div class="card"><h2>Andamento storico · animali salvati (totale)</h2><div class="line" id="lnAni"></div></div>`;
+  box.innerHTML = h;
+  if (window.BLA) BLA.bindStats(box);
+
+  const now = new Date(), months = [], lang = LANG();
+  for (let i = 11; i >= 0; i--) { const s = new Date(now.getFullYear(), now.getMonth() - i, 1), e = new Date(s.getFullYear(), s.getMonth() + 1, 1); months.push({ start: s.getTime(), end: e.getTime(), l: s.toLocaleDateString(lang, { month: 'short' }), long: s.toLocaleDateString(lang, { month: 'long', year: 'numeric' }) }); }
+  lineChart('lnAct', months.map(m => ({ l: m.l, long: m.long, v: BL.countIn(EV, m) })), '#6b81da', T('Attività'));
+  lineChart('lnAni', months.map(m => ({ l: m.l, long: m.long, v: A.filter(a => a.createdAt && a.createdAt < m.end).length })), '#00b894', T('Animali salvati'));
+}
+let rsT = null, lastW = innerWidth;
+window.addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rsT); rsT = setTimeout(() => { if (document.getElementById('view-stats').classList.contains('on')) renderStats(); }, 200); });
+
+/* esporta in PDF: la pagina delle statistiche viene preparata per la stampa → «Salva come PDF» */
+function exportPdf() {
+  const r = BL.periodRange(S.kind, S.off), c = cmpRange(r);
+  const catName = S.cat === 'all' ? T('Tutte le categorie') : T(BL.cat(S.cat).title);
+  document.getElementById('printInfo').textContent = T('Statistiche') + ' · ' + r.label + ' · ' + catName + (c ? ' · ' + T('confronto con') + ' ' + c.label : '') + ' · ' + T('creato il') + ' ' + new Date().toLocaleDateString(LANG());
+  const old = document.title;
+  document.title = 'BirdLine - ' + T('Statistiche') + ' - ' + r.label;
+  const back = () => { document.title = old; window.removeEventListener('afterprint', back); };
+  window.addEventListener('afterprint', back);
+  setTimeout(() => window.print(), 60);
+}
+
+/* ===================== CALENDARIO ===================== */
+const dKey = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+let calMonth = new Date(); calMonth.setDate(1);
+let calSel = dKey(new Date());
+function eventsOf(key) {
+  const out = [], md = key.slice(5);
+  for (const c of CATS) {
+    const cal = readLocal('birdline_calendar_data_' + c.key) || {};
+    const d = cal[key] || {};
+    (d.treatments || []).forEach(t => out.push({ type: 't', cat: c, time: t.time || '', done: !!t.checked,
+      title: '💊 ' + (t.name || ''), sub: t.dosage ? T('Dosaggio') + ': ' + t.dosage : '' }));
+    (d.notes || []).forEach(n => out.push({ type: 'n', cat: c, time: n.alarm || '', title: '📝 ' + String(n.text || '').slice(0, 140), sub: '' }));
+    const bd = readLocal('birdline_birthdays_v1_' + c.key) || {};
+    (bd[md] || []).forEach(b => out.push({ type: 'b', cat: c, time: '', title: '🎂 ' + T('Compleanno di') + ' ' + (b.name || ''), sub: b.species || '' }));
+  }
+  // promemoria programmati che cadono in questo giorno
+  const p = key.split('-').map(Number), s = new Date(p[0], p[1] - 1, p[2]).getTime();
+  BL.reminders().forEach(r => BL.occurrences(r, s, s + BL.DAY).forEach(t => out.push({
+    type: 'r', cat: r.cat ? BL.cat(r.cat) : null, time: hhmm(t), title: '🔔 ' + r.title, sub: (r.note ? r.note + ' · ' : '') + T(BL.REPEATS[r.repeat || 'none'])
+  })));
+  return out.sort((a, b) => String(a.time).localeCompare(String(b.time)));
+}
+function renderCal() {
+  const lang = LANG();
+  document.getElementById('calTitle').textContent = calMonth.toLocaleDateString(lang, { month: 'long', year: 'numeric' });
+  const wd = [];
+  for (let i = 0; i < 7; i++) wd.push(new Date(2024, 0, 1 + i).toLocaleDateString(lang, { weekday: 'short' }));
+  document.getElementById('calWd').innerHTML = wd.map(w => `<span>${esc(w)}</span>`).join('');
+  const y = calMonth.getFullYear(), m = calMonth.getMonth();
+  const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate(), today = dKey(new Date());
+  let h = '';
+  for (let i = 0; i < first; i++) h += '<span class="cal-d empty"></span>';
+  for (let d = 1; d <= days; d++) {
+    const k = dKey(new Date(y, m, d)), ev = eventsOf(k);
+    const types = ['t', 'n', 'b', 'r'].filter(t => ev.some(e => e.type === t && !(t === 't' && e.done)));
+    h += `<button type="button" class="cal-d${k === today ? ' today' : ''}${k === calSel ? ' sel' : ''}" data-k="${k}">${d}` +
+      `<span class="dots">${types.map(t => `<i class="dot ${t}"></i>`).join('')}</span></button>`;
+  }
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = h;
+  grid.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { calSel = b.dataset.k; renderCal(); });
+  renderDay();
+}
+function renderDay() {
+  const lang = LANG();
+  const [yy, mm, dd] = calSel.split('-').map(Number);
+  const ev = eventsOf(calSel);
+  let h = `<h2>${esc(new Date(yy, mm - 1, dd).toLocaleDateString(lang, { weekday: 'long', day: 'numeric', month: 'long' }))}</h2>`;
+  h += ev.length ? ev.map(e => `<div class="ev${e.done ? ' done' : ''}">${e.cat ? ci(e.cat, 'sm') : cii('bell', '#e0a100', 'sm')}` +
+      `<div class="tx"><b>${esc(e.title)}</b><small>${e.cat ? esc(T(e.cat.title)) : esc(T('Promemoria programmato'))}${e.time ? ' · ' + esc(e.time) : ''}${e.sub ? ' · ' + esc(e.sub) : ''}${e.done ? ' · ✓ ' + esc(T('Fatto')) : ''}</small></div>` +
+      (e.type === 'r' ? '' : `<a href="${e.cat.page}#calendario">${esc(T('Apri'))} →</a>`) + `</div>`).join('')
+    : `<p class="hint" style="margin:0">${esc(T('Niente in programma per questo giorno.'))}</p>`;
+  h += `<div class="pills"><button type="button" class="mini" id="dayRem">+ ${esc(T('Promemoria per questo giorno'))}</button></div>`;
+  h += `<p class="hint">${esc(T('Per aggiungere promemoria o note apri il calendario di una categoria:'))}</p>` +
+    `<div class="cal-open">${CATS.filter(c => !c.hidden).map(c => `<a href="${c.page}#calendario">${ci(c, 'sm')} ${esc(T(c.title))}</a>`).join('')}</div>`;
+  document.getElementById('calDay').innerHTML = h;
+  document.getElementById('dayRem').onclick = () => openRemForm(calSel);
+}
+document.getElementById('calPrev').onclick = () => { calMonth.setMonth(calMonth.getMonth() - 1); renderCal(); };
+document.getElementById('calNext').onclick = () => { calMonth.setMonth(calMonth.getMonth() + 1); renderCal(); };
+
+/* ---------- promemoria programmabili ---------- */
+const remForm = document.getElementById('remForm');
+function openRemForm(day) {
+  document.getElementById('rCat').innerHTML = `<option value="">${esc(T('Nessuna'))}</option>` + BL.cats(false).map(c => `<option value="${c.key}">${esc(T(c.title))}</option>`).join('');
+  document.getElementById('rDate').value = day || dKey(new Date());
+  remForm.classList.add('on');
+  setTimeout(() => { document.getElementById('remSec').scrollIntoView({ behavior: 'smooth', block: 'start' }); document.getElementById('rTitle').focus({ preventScroll: true }); }, 60);
+}
+document.getElementById('remNew').onclick = () => remForm.classList.contains('on') ? remForm.classList.remove('on') : openRemForm(calSel);
+document.getElementById('rCancel').onclick = () => remForm.classList.remove('on');
+remForm.onsubmit = async e => {
+  e.preventDefault();
+  const title = document.getElementById('rTitle').value.trim(), date = document.getElementById('rDate').value, time = document.getElementById('rTime').value || '09:00';
+  if (!title || !date) return;
+  const [y, m, d] = date.split('-').map(Number), [hh, mi] = time.split(':').map(Number);
+  BL.addReminder({ title, at: new Date(y, m - 1, d, hh, mi).getTime(), repeat: document.getElementById('rRepeat').value,
+    cat: document.getElementById('rCat').value || null, note: document.getElementById('rNote').value.trim() });
+  remForm.reset(); document.getElementById('rTime').value = '09:00'; remForm.classList.remove('on');
+  await askNotif();
+};
+function renderReminders() {
+  const now = Date.now();
+  const list = BL.reminders().map(r => ({ r, next: BL.nextOccurrence(r, now) })).filter(x => x.next || now - x.r.at < 7 * BL.DAY)
+    .sort((a, b) => (a.next || 9e15) - (b.next || 9e15));
+  const box = document.getElementById('remList');
+  if (!list.length) { box.innerHTML = `<p class="muted" style="margin:0">Nessun promemoria programmato. Premi «+ Nuovo» per crearne uno: puoi farlo ripetere ogni giorno, settimana, mese o anno e ricevi una notifica all'ora scelta.</p>`; return; }
+  box.innerHTML = list.map(({ r, next }) => {
+    const c = r.cat ? BL.cat(r.cat) : null, t = next || r.at;
+    return `<div class="rem${next ? '' : ' past'}">${c ? ci(c, 'sm') : cii('bell', '#e0a100', 'sm')}<div class="tx"><b>${esc(r.title)}</b>` +
+      `<small>${next ? '' : esc(T('Scaduto')) + ' · '}${esc(dayLabel(t))} ${hhmm(t)} · ${esc(T(BL.REPEATS[r.repeat || 'none']))}${c ? ' · ' + esc(T(c.title)) : ''}${r.note ? ' · ' + esc(r.note) : ''}</small></div>` +
+      `<button type="button" data-rdel="${r.id}" aria-label="${esc(T('Elimina promemoria'))}">✕</button></div>`;
+  }).join('');
+  box.querySelectorAll('[data-rdel]').forEach(b => b.onclick = () => { if (confirm(T('Eliminare questo promemoria?'))) BL.removeReminder(b.dataset.rdel); });
+}
+
+/* ---------- timer promemoria (unico per tutta l'app) ---------- */
+const TIMER_KEY = 'birdline_timer_home';
+let tHandle = null, tTick = null;
+function getTimer() { return readLocal(TIMER_KEY); }
+function setTimer(t) { try { t ? localStorage.setItem(TIMER_KEY, JSON.stringify(t)) : localStorage.removeItem(TIMER_KEY); } catch (e) {} }
+function notify(title, body) {
+  if (!('Notification' in window) || Notification.permission !== 'granted' || !BL.notifPrefs().timer) return;
+  const opts = { body, icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', tag: 'timer-home', vibrate: [200, 100, 200], data: { url: 'home.html#cal' } };
+  (navigator.serviceWorker ? navigator.serviceWorker.getRegistration() : Promise.resolve(null))
+    .then(reg => reg && reg.showNotification ? reg.showNotification(T(title), { ...opts, body: T(body) }) : new Notification(title, opts))
+    .catch(() => { try { new Notification(title, opts); } catch (e) {} });
+}
+function fireTimer() {
+  const t = getTimer(); if (!t || t.fired) return;
+  notify('BirdLine ⏱️ Timer scaduto', t.label ? 'Promemoria: ' + t.label : 'Il tempo impostato è terminato: controlla i tuoi animali.');
+  t.fired = true; setTimer(t); paintTimer();
+  alert('⏱️ Timer scaduto!' + (t.label ? ' ' + t.label : ''));
+}
+function paintTimer() {
+  clearInterval(tTick); clearTimeout(tHandle);
+  const st = document.getElementById('tStatus'), t = getTimer();
+  if (!t || t.fired) { st.innerHTML = ''; return; }
+  const draw = () => {
+    const left = t.target - Date.now();
+    if (left <= 0) { clearInterval(tTick); fireTimer(); return; }
+    const h = Math.floor(left / 3600e3), m = Math.floor(left % 3600e3 / 60e3), s = Math.floor(left % 60e3 / 1000);
+    const at = new Date(t.target);
+    st.innerHTML = `<div class="left">${h}:${pad(m)}:${pad(s)}</div>` +
+      `<div class="when">🔔 ${esc(T('Ti avviso alle'))} ${pad(at.getHours())}:${pad(at.getMinutes())}${t.label ? ' — ' + esc(t.label) : ''}</div>`;
+  };
+  draw();
+  tTick = setInterval(draw, 1000);
+  tHandle = setTimeout(fireTimer, Math.max(0, t.target - Date.now()));
+}
+document.getElementById('tHours').addEventListener('input', () => { document.getElementById('tWarn').style.display = 'none'; });
+document.getElementById('tSet').onclick = async () => {
+  const hours = parseFloat(document.getElementById('tHours').value);
+  if (!hours || hours <= 0) { document.getElementById('tWarn').style.display = 'block'; return; }
+  const sv = document.getElementById('tStart').value, start = new Date();
+  if (sv) { const [hh, mm] = sv.split(':').map(Number); start.setHours(hh, mm, 0, 0); }
+  setTimer({ target: start.getTime() + hours * 3600e3, hours, start: sv, label: document.getElementById('tLabel').value.trim(), fired: false });
+  paintTimer();
+  if ('Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch (e) {} }
+  pushTimer();
+};
+document.getElementById('tClear').onclick = () => {
+  setTimer(null);
+  ['tHours', 'tStart', 'tLabel'].forEach(id => document.getElementById(id).value = '');
+  paintTimer(); pushTimer();
+};
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { paintTimer(); refresh(); } });
+
+// notifica anche ad app chiusa (se le notifiche push sono configurate in config.js)
+function b64ToBytes(s) {
+  const p = '='.repeat((4 - s.length % 4) % 4), b = (s + p).replace(/-/g, '+').replace(/_/g, '/');
+  return Uint8Array.from(atob(b), c => c.charCodeAt(0));
+}
+async function pushTimer() {
+  try {
+    if (!CFG.vapidPublicKey || !supabase || !session || !('serviceWorker' in navigator) || !('PushManager' in window)) return;
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(CFG.vapidPublicKey) });
+    const uid = session.user.id;
+    await supabase.from('bl_push_subs').upsert({ endpoint: sub.endpoint, user_id: uid, sub: sub.toJSON() }, { onConflict: 'endpoint' });
+    await supabase.from('bl_reminders').delete().eq('user_id', uid).eq('app', 'home').eq('sent', false);
+    const t = getTimer();
+    if (t && !t.fired && t.target > Date.now() + 30e3 && BL.notifPrefs().timer) {
+      await supabase.from('bl_reminders').upsert([{ user_id: uid, id: 'timer-home-' + t.target, app: 'home', fire_at: new Date(t.target).toISOString(),
+        title: 'BirdLine ⏱️ Timer scaduto', body: t.label ? 'Promemoria: ' + t.label : 'Il tempo impostato è terminato: controlla i tuoi animali.', url: 'home.html#cal' }],
+        { onConflict: 'user_id,id', ignoreDuplicates: true });
+    }
+  } catch (e) { console.warn('Notifica del timer ad app chiusa non programmata:', e); }
+}
+
+showView(location.hash.slice(1) || 'home');
+paintTimer();
+load();
+</script>
+<script>
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+<script src="bl-nav.js"></script>
+<script src="config.js"></script>
+<script src="paco.js" defer></script>
+</body>
+</html>

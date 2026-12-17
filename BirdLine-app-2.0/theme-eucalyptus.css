@@ -1,0 +1,564 @@
+/* =========================================================================
+   BirdLine — Tema "Eucalyptus & Mist"
+   Foglio di stile condiviso, caricato per ULTIMO in ogni pagina.
+   Interviene solo sull'aspetto: non cambia ID, classi né comportamento.
+
+   Palette ufficiale
+   --em-eucalyptus  #536F70  colore principale, menu, pulsanti, intestazioni
+   --em-sage        #829B98  icone, elementi secondari, selezioni
+   --em-fog         #B9C9C4  decorazioni, sfondi secondari
+   --em-mist        #E5ECE9  sfondi di sezione, riquadri delicati
+   --em-paper       #F7F9F7  sfondo generale
+   --em-white       #FFFFFF  schede, finestre, contenitori
+   --em-text        #293A39  testo principale
+   --em-text-2      #687875  testo secondario
+   --em-border      #DCE5E1  bordi
+   ========================================================================= */
+
+:root{
+  --em-eucalyptus:#536F70;
+  --em-eucalyptus-dark:#465E5F;   /* solo per hover/pressione del colore principale */
+  --em-sage:#829B98;
+  --em-fog:#B9C9C4;
+  --em-mist:#E5ECE9;
+  --em-paper:#F7F9F7;
+  --em-white:#FFFFFF;
+  --em-text:#293A39;
+  --em-text-2:#687875;
+  --em-border:#DCE5E1;
+  /* stato di errore / azioni distruttive: tono argilla smorzato, usato con parsimonia */
+  --em-alert:#9A5E52;
+  --em-alert-soft:rgba(154,94,82,.08);
+  --em-alert-line:rgba(154,94,82,.30);
+
+  --em-radius:12px;
+  --em-radius-sm:10px;
+  --em-shadow:0 1px 2px rgba(41,58,57,.04), 0 4px 14px rgba(41,58,57,.05);
+  --em-shadow-lg:0 14px 36px rgba(41,58,57,.12);
+  --em-focus:0 0 0 3px rgba(130,155,152,.28);
+  --em-ease:cubic-bezier(.2,.7,.3,1);
+  --em-font:"Inter Variable","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --em-side:248px;
+}
+
+/* =========================================================================
+   1. BASE COMUNE A TUTTE LE PAGINE
+   ========================================================================= */
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;}
+body{font-family:var(--em-font) !important;}
+button,input,select,textarea{font-family:var(--em-font);}
+input[type=number],.em-num{font-variant-numeric:tabular-nums;}
+::selection{background:rgba(130,155,152,.30);color:var(--em-text);}
+*{scrollbar-color:var(--em-fog) transparent;}
+
+/* freccia "torna alla home" (stile inline nelle pagine: va forzato) */
+#backHomeBtn{
+  background:var(--em-white) !important;color:var(--em-eucalyptus) !important;
+  border:1px solid var(--em-border) !important;
+  box-shadow:var(--em-shadow) !important;
+  font-size:18px !important;font-weight:500;
+  transition:background .2s var(--em-ease), border-color .2s var(--em-ease);
+}
+#backHomeBtn:hover{background:var(--em-mist) !important;border-color:var(--em-fog) !important;}
+
+/* ---------- barra in alto a destra e pannello Impostazioni (ui.js) ---------- */
+#blGear{
+  width:42px;height:42px;background:var(--em-white);border:1px solid var(--em-border);
+  box-shadow:var(--em-shadow);font-size:19px;transition:transform .3s var(--em-ease), background .2s var(--em-ease);
+}
+#blGear:hover{transform:rotate(30deg);background:var(--em-mist);}
+#blLangPick{
+  border:1px solid var(--em-border);background:var(--em-white);color:var(--em-eucalyptus);
+  font:500 14px var(--em-font);box-shadow:var(--em-shadow);
+}
+#blSetOverlay{background:rgba(41,58,57,.38);backdrop-filter:blur(2px);}
+#blSetBox{
+  color:var(--em-text);border-radius:14px;border:1px solid var(--em-border);
+  box-shadow:var(--em-shadow-lg);font-family:var(--em-font);font-size:14.5px;
+}
+#blSetBox header{border-bottom:1px solid var(--em-border);padding:16px 20px;}
+#blSetBox header h3{font-weight:600;font-size:17px;color:var(--em-eucalyptus);}
+#blSetBox header button{background:var(--em-mist);color:var(--em-eucalyptus);transition:background .2s;}
+#blSetBox header button:hover{background:var(--em-fog);}
+#blSetBox section{padding:14px 20px;border-bottom:1px solid var(--em-mist);}
+#blSetBox h4{font-weight:600;font-size:13.5px;color:var(--em-eucalyptus);letter-spacing:.1px;}
+#blSetBox select{border:1px solid var(--em-border);background:var(--em-white);border-radius:var(--em-radius-sm);}
+#blSetBox select:focus{outline:none;border-color:var(--em-sage);box-shadow:var(--em-focus);}
+#blSetBox .seg button,#blSetBox .btn{
+  border:1px solid var(--em-border);background:var(--em-white);color:var(--em-eucalyptus);
+  border-radius:var(--em-radius-sm);font-weight:500;transition:background .2s var(--em-ease), border-color .2s var(--em-ease);
+}
+#blSetBox .seg button:hover,#blSetBox .btn:hover{background:var(--em-mist);}
+#blSetBox .seg button.on{background:var(--em-sage);border-color:var(--em-sage);color:#fff;}
+#blSetBox .btn.primary{background:var(--em-eucalyptus);border-color:var(--em-eucalyptus);color:#fff;}
+#blSetBox .btn.primary:hover{background:var(--em-eucalyptus-dark);}
+#blSetBox .btn.danger{background:var(--em-white);border-color:var(--em-alert-line);color:var(--em-alert);}
+#blSetBox .btn.danger:hover{background:var(--em-alert-soft);}
+#blSetBox .note{color:var(--em-text-2);}
+#blSetBox .doc-c{background:var(--em-paper);border:1px solid var(--em-border);}
+#blSetBox a{color:var(--em-eucalyptus);font-weight:600;}
+
+/* ---------- Paco, l'assistente (paco.js: stile aggiunto dopo, serve più specificità) ---------- */
+html body #paco-btn{
+  background:var(--em-eucalyptus);box-shadow:0 6px 18px rgba(83,111,112,.30);
+  border:2px solid var(--em-white);
+}
+html body #paco-btn:hover{transform:scale(1.05);}
+html body #paco-btn .paco-badge{background:var(--em-sage);font-family:var(--em-font);font-weight:600;}
+html body #paco-panel{
+  border:1px solid var(--em-border);border-radius:14px;box-shadow:var(--em-shadow-lg);
+  font-family:var(--em-font);color:var(--em-text);
+}
+html body .paco-head{background:var(--em-eucalyptus);}
+html body .paco-head b{font-weight:600;}
+html body .paco-body{background:var(--em-paper);}
+html body .paco-msg.bot{background:var(--em-white);border:1px solid var(--em-border);}
+html body .paco-msg.me{background:var(--em-sage);color:#fff;}
+html body .paco-prod{background:var(--em-mist);color:var(--em-eucalyptus);}
+html body .paco-prod:hover{background:var(--em-fog);}
+html body .paco-shop{color:var(--em-eucalyptus);font-weight:600;}
+html body .paco-small,html body .paco-typing{color:var(--em-text-2);}
+html body .paco-go{background:var(--em-eucalyptus);font-weight:500;}
+html body .paco-chip{border:1px solid var(--em-border);color:var(--em-eucalyptus);font-weight:500;}
+html body .paco-chip:hover{background:var(--em-mist);border-color:var(--em-fog);}
+html body #paco-panel .paco-form{border-top:1px solid var(--em-border);}
+html body .paco-form input{border:1px solid var(--em-border);background:var(--em-white);border-radius:var(--em-radius-sm);}
+html body .paco-form input:focus{border-color:var(--em-sage);box-shadow:var(--em-focus);}
+html body .paco-form button{background:var(--em-eucalyptus);border-radius:var(--em-radius-sm);}
+
+/* rispetto per chi preferisce meno movimento */
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;}
+}
+
+/* =========================================================================
+   2. PAGINE DELLE CATEGORIE (body.em-app)
+   Le variabili originali vengono rimappate sulla palette: tutto ciò che
+   le usa (anche gli stili inline e quelli generati dal JS) si adegua.
+   ========================================================================= */
+body.em-app{
+  --c-indigo:var(--em-eucalyptus);
+  --c-red:var(--em-alert);
+  --c-white:#FFFFFF;
+
+  --indigo-05:var(--em-paper);
+  --indigo-08:var(--em-mist);
+  --indigo:rgba(130,155,152,.16);
+  --indigo-strong:var(--em-sage);
+  --indigo-deep:var(--em-eucalyptus);
+
+  --red-05:var(--em-alert-soft);
+  --red-08:var(--em-alert-soft);
+  --red:rgba(154,94,82,.10);
+  --red-strong:var(--em-alert-line);
+  --red-deep:var(--em-alert);
+
+  --green:rgba(130,155,152,.18);
+  --green-strong:rgba(130,155,152,.45);
+  --green-deep:var(--em-eucalyptus);
+
+  --bg:var(--em-paper);
+  --card:var(--em-white);
+  --text:var(--em-text);
+  --text-light:var(--em-text-2);
+  --border:var(--em-border);
+  --shadow:var(--em-shadow);
+  --shadow-lg:var(--em-shadow-lg);
+
+  background:var(--em-paper) !important;
+  color:var(--em-text);
+  font-size:15px;
+  line-height:1.5;
+}
+
+/* ---------- tipografia: SemiBold titoli, Medium etichette e numeri ---------- */
+body.em-app h1,body.em-app h2,body.em-app h3,body.em-app h4{font-weight:600;letter-spacing:-.005em;}
+body.em-app strong,body.em-app b{font-weight:600;}
+body.em-app label,
+body.em-app .hk,
+body.em-app .badge,
+body.em-app .tag{font-weight:500;}
+body.em-app input,body.em-app select,body.em-app textarea{color:var(--em-text);}
+body.em-app ::placeholder{color:#9AA8A5;opacity:1;}
+
+/* ---------- splash e schermata di accesso interna ---------- */
+body.em-app #splashScreen{background:var(--em-paper);}
+body.em-app #splashScreen img{animation-duration:2.4s;}
+body.em-app #authGate{background:var(--em-paper);}
+body.em-app .authgate-card{border-radius:16px;border:1px solid var(--em-border);box-shadow:var(--em-shadow-lg);}
+body.em-app .authgate-logo{color:var(--em-text-2);font-size:.85rem;text-align:center;}
+body.em-app .authgate-tabs{background:var(--em-mist);border-radius:12px;}
+body.em-app .authgate-tab{color:var(--em-eucalyptus);font-weight:500;}
+body.em-app .authgate-tab.active{background:var(--em-white);color:var(--em-eucalyptus);font-weight:600;box-shadow:var(--em-shadow);}
+body.em-app .authgate-form .field label{font-weight:500;color:var(--em-text-2);}
+body.em-app .authgate-btn{background:var(--em-eucalyptus);font-weight:600;border-radius:var(--em-radius-sm);box-shadow:none;}
+body.em-app .authgate-btn:hover{background:var(--em-eucalyptus-dark);filter:none;}
+body.em-app .authgate-btn.secondary{background:transparent;color:var(--em-eucalyptus);}
+body.em-app #authgate-forgot{color:var(--em-eucalyptus) !important;font-weight:500 !important;}
+body.em-app .authgate-skip-box{border-top:1px solid var(--em-border);}
+body.em-app .authgate-skip-btn{
+  background:var(--em-white);color:var(--em-eucalyptus);border:1px solid var(--em-border);
+  font-weight:600;border-radius:var(--em-radius-sm);box-shadow:none;animation:none;
+}
+body.em-app .authgate-skip-btn:hover{background:var(--em-mist);filter:none;}
+body.em-app .authgate-skip-note{color:var(--em-text-2);font-weight:400;}
+
+/* ---------- badge utente ---------- */
+body.em-app #user-info-section{background:var(--em-white);border:1px solid var(--em-border);box-shadow:var(--em-shadow);}
+body.em-app #user-email-display{color:var(--em-text-2);font-weight:500;}
+body.em-app #btn-logout{background:var(--em-mist);color:var(--em-eucalyptus);font-weight:600;}
+body.em-app #btn-logout:hover{background:var(--em-fog);filter:none;}
+
+/* ---------- barra di navigazione (tablet e telefono: in alto) ---------- */
+body.em-app .topbar{
+  background:var(--em-eucalyptus);
+  border-bottom:none;
+  backdrop-filter:none;
+  box-shadow:0 2px 12px rgba(41,58,57,.10);
+}
+body.em-app .brand{color:#fff;}
+body.em-app .brand-logo{
+  background:var(--em-white);border-radius:10px;padding:5px 10px;box-sizing:content-box;
+  height:30px;
+}
+body.em-app .nav-group{background:rgba(255,255,255,.10);border-radius:12px;padding:4px;gap:4px;}
+body.em-app .nav-btn{
+  color:rgba(255,255,255,.90);font-weight:500;border-radius:9px;
+  transition:background .2s var(--em-ease), color .2s var(--em-ease);
+}
+body.em-app .nav-btn:hover{background:rgba(255,255,255,.12);color:#fff;}
+body.em-app .nav-btn.active{background:var(--em-sage);color:#fff;box-shadow:0 1px 3px rgba(41,58,57,.18);animation:none;}
+body.em-app .nav-btn.active::after{display:none;}
+body.em-app .nav-btn:focus-visible{outline:2px solid rgba(255,255,255,.8);outline-offset:1px;}
+
+/* ---------- menu laterale (computer, da 1024px) ---------- */
+@media (min-width:1024px){
+  body.em-app{padding-inline-start:var(--em-side);}
+  html body.em-app .topbar{
+    position:fixed;top:0;bottom:0;inset-inline-start:0;width:var(--em-side);
+    padding:22px 14px !important;
+    overflow-y:auto;z-index:50;
+    box-shadow:1px 0 0 rgba(41,58,57,.06), 4px 0 24px rgba(41,58,57,.06);
+  }
+  html body.em-app .topbar-inner{
+    max-width:none;margin:0;padding:0 !important;
+    flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:26px;
+  }
+  body.em-app .brand{
+    margin:0;width:auto;max-width:none;justify-content:center;
+    background:var(--em-white);border-radius:var(--em-radius);padding:14px 12px;
+    box-shadow:0 2px 8px rgba(41,58,57,.10);
+  }
+  body.em-app .brand-logo{height:44px;max-width:100%;object-fit:contain;padding:0;background:none;}
+  body.em-app .nav-group{
+    flex-direction:column;background:transparent;padding:0;gap:4px;overflow:visible;border-radius:0;
+  }
+  body.em-app .nav-group::before{
+    content:"";display:block;height:1px;background:rgba(255,255,255,.14);margin:0 4px 12px;
+  }
+  body.em-app .nav-btn{
+    width:100%;text-align:start;padding:11px 14px;font-size:.92rem;border-radius:10px;
+    display:flex;align-items:center;gap:10px;
+  }
+  body.em-app .nav-btn.active{box-shadow:0 2px 8px rgba(41,58,57,.16);}
+  /* contenuti centrati nell'area a destra del menu */
+  body.em-app .toast{left:calc(50% + var(--em-side) / 2);}
+  body.em-app .promo-popup{left:calc(var(--em-side) + 16px) !important;}
+  html[dir=rtl] body.em-app .toast{left:calc(50% - var(--em-side) / 2);}
+}
+
+/* ---------- impaginazione ---------- */
+body.em-app .wrap{padding-top:28px;}
+body.em-app > .view{max-width:1100px;margin-inline:auto;padding:28px 16px 0;}
+body.em-app .view{animation:emFade .28s var(--em-ease);}
+@keyframes emFade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+/* ---------- pannelli / schede ---------- */
+body.em-app .panel{
+  background:var(--em-white);border:1px solid var(--em-border);border-radius:var(--em-radius);
+  padding:22px 24px;margin-bottom:20px;box-shadow:var(--em-shadow);
+}
+body.em-app .panel h2{color:var(--em-eucalyptus);font-size:1.08rem;margin-bottom:16px;}
+body.em-app .panel h2 .tag{
+  background:var(--em-mist);color:var(--em-eucalyptus);font-size:.66rem;letter-spacing:.06em;
+  padding:3px 9px;border-radius:999px;
+}
+body.em-app .panel h3{color:var(--em-eucalyptus);font-size:.95rem;}
+body.em-app .footnote{color:var(--em-text-2);}
+
+/* ---------- campi di input, ricerca, filtri ---------- */
+body.em-app .field label,
+body.em-app .chick-card label,
+body.em-app .modal-box .grp label{color:var(--em-text-2);font-weight:500;font-size:.78rem;}
+
+body.em-app .field input,body.em-app .field select,
+body.em-app .search-box input,
+body.em-app .chick-card input,body.em-app .chick-card select,
+body.em-app .extra-add-form input,
+body.em-app .cites-input-xs,
+body.em-app .modal-box .grp input,
+body.em-app .day-add-form input,body.em-app .day-add-form textarea,
+body.em-app .day-repeat-row select,body.em-app .day-repeat-row input[type=number],
+body.em-app .day-time-row input[type=time],
+body.em-app .authgate-form .field input{
+  background:var(--em-white);
+  border:1px solid var(--em-border);
+  border-radius:var(--em-radius-sm);
+  color:var(--em-text);
+  transition:border-color .2s var(--em-ease), box-shadow .2s var(--em-ease);
+}
+body.em-app .field input:hover,body.em-app .field select:hover,
+body.em-app .search-box input:hover,
+body.em-app .chick-card input:hover,body.em-app .chick-card select:hover,
+body.em-app .day-add-form input:hover,body.em-app .day-add-form textarea:hover{border-color:var(--em-fog);}
+
+body.em-app .field input:focus,body.em-app .field select:focus,
+body.em-app .search-box input:focus,
+body.em-app .chick-card input:focus,body.em-app .chick-card select:focus,
+body.em-app .extra-add-form input:focus,
+body.em-app .cites-input-xs:focus,
+body.em-app .modal-box .grp input:focus,
+body.em-app .day-add-form input:focus,body.em-app .day-add-form textarea:focus,
+body.em-app .day-repeat-row select:focus,body.em-app .day-repeat-row input:focus,
+body.em-app .day-time-row input:focus,
+body.em-app .authgate-form .field input:focus{
+  outline:none;border-color:var(--em-sage);box-shadow:var(--em-focus);
+}
+body.em-app .search-box input{padding:12px 16px;font-size:.95rem;background:var(--em-paper);}
+body.em-app .search-box input:focus{background:var(--em-white);}
+body.em-app input[type=checkbox],body.em-app input[type=radio]{accent-color:var(--em-eucalyptus);}
+body.em-app input:disabled,body.em-app select:disabled{background:var(--em-paper);color:#9AA8A5;}
+
+/* tendina dei suggerimenti */
+body.em-app .dropdown{border:1px solid var(--em-border);border-radius:var(--em-radius);box-shadow:var(--em-shadow-lg);}
+body.em-app .dd-cat{background:var(--em-paper);color:var(--em-sage);font-weight:600;letter-spacing:.06em;border-bottom:1px solid var(--em-mist);}
+body.em-app .dd-item{color:var(--em-text);}
+body.em-app .dd-item:hover,body.em-app .dd-item.hi{background:var(--em-mist);color:var(--em-eucalyptus);}
+body.em-app .dd-item.custom{border-top:1px dashed var(--em-fog);color:var(--em-eucalyptus);background:var(--em-paper);font-weight:500;}
+body.em-app .dd-item.custom:hover{background:var(--em-mist);}
+body.em-app .selected-chip{background:var(--em-mist);color:var(--em-eucalyptus);font-weight:500;border:1px solid var(--em-border);}
+body.em-app .info-hint a{color:var(--em-eucalyptus);font-weight:500;}
+
+/* ---------- pulsanti ---------- */
+body.em-app .btn-action{
+  border-radius:var(--em-radius-sm);font-weight:500;letter-spacing:.005em;
+  box-shadow:var(--em-shadow);
+  transition:background .2s var(--em-ease), border-color .2s var(--em-ease), box-shadow .2s var(--em-ease), transform .15s var(--em-ease);
+}
+body.em-app .btn-action:hover{filter:none;box-shadow:0 4px 14px rgba(41,58,57,.10);}
+body.em-app .btn-action:active{transform:scale(.97);}
+body.em-app .btn-action:focus-visible,
+body.em-app .mini-btn:focus-visible,
+body.em-app .tipo-btn:focus-visible,
+body.em-app .modal-actions button:focus-visible{outline:none;box-shadow:var(--em-focus);}
+
+/* principale */
+body.em-app .btn-save,
+body.em-app #btnGenerate{
+  background:var(--em-eucalyptus) !important;color:#fff !important;border:1px solid var(--em-eucalyptus);
+}
+body.em-app .btn-save:hover,
+body.em-app #btnGenerate:hover{background:var(--em-eucalyptus-dark) !important;}
+/* secondari chiari */
+body.em-app .btn-delete{background:var(--em-white);color:var(--em-alert);border:1px solid var(--em-border);}
+body.em-app .btn-delete:hover{background:var(--em-alert-soft);border-color:var(--em-alert-line);}
+body.em-app #btnTimerSet{background:var(--em-white) !important;color:var(--em-eucalyptus) !important;border:1px solid var(--em-border);}
+body.em-app #btnTimerSet:hover{background:var(--em-mist) !important;}
+body.em-app #btnTimerClear{background:var(--em-white) !important;color:var(--em-alert) !important;border:1px solid var(--em-border);}
+body.em-app #btnTimerClear:hover{background:var(--em-alert-soft) !important;}
+
+body.em-app .mini-btn{
+  border-radius:8px;font-weight:500;font-size:.76rem;padding:6px 11px;border:1px solid transparent;
+  transition:background .2s var(--em-ease), border-color .2s var(--em-ease);
+}
+body.em-app .mini-btn:hover{filter:none;}
+body.em-app .mini-btn.edit{background:var(--em-mist);color:var(--em-eucalyptus);border-color:var(--em-border);}
+body.em-app .mini-btn.edit:hover{background:var(--em-fog);border-color:var(--em-fog);}
+body.em-app .mini-btn.sold{background:var(--em-white);color:var(--em-eucalyptus);border-color:var(--em-sage);}
+body.em-app .mini-btn.sold:hover{background:var(--em-mist);}
+body.em-app .mini-btn.del{background:var(--em-white);color:var(--em-alert);border-color:var(--em-border);}
+body.em-app .mini-btn.del:hover{background:var(--em-alert-soft);border-color:var(--em-alert-line);}
+
+/* scelta tipologia */
+body.em-app .tipo-btn{
+  background:var(--em-white);border:1px solid var(--em-border);color:var(--em-text-2);font-weight:500;
+  border-radius:var(--em-radius-sm);
+}
+body.em-app .tipo-btn:hover{background:var(--em-paper);border-color:var(--em-fog);}
+body.em-app .tipo-btn.active{background:var(--em-eucalyptus);border-color:var(--em-eucalyptus);color:#fff;box-shadow:var(--em-shadow);}
+
+/* ---------- schede degli animali ---------- */
+body.em-app .chick-card{
+  border:1px solid var(--em-border);border-radius:var(--em-radius);padding:18px;background:var(--em-white);
+  box-shadow:0 1px 2px rgba(41,58,57,.03);
+  transition:box-shadow .25s var(--em-ease), border-color .25s var(--em-ease);
+}
+body.em-app .chick-card:hover{box-shadow:var(--em-shadow);border-color:var(--em-fog);}
+body.em-app .chick-card h3{color:var(--em-eucalyptus);font-size:.98rem;}
+body.em-app .chick-card h3 .sub{color:var(--em-text-2);}
+
+/* segnalazioni */
+body.em-app .field-warn{
+  background:var(--em-alert-soft);border:1px solid var(--em-alert-line);color:var(--em-alert);
+  font-weight:500;border-radius:var(--em-radius-sm);
+}
+body.em-app .action-group .field-warn{background:var(--em-white);box-shadow:var(--em-shadow);}
+body.em-app .field.field-alert input{border-color:var(--em-alert-line);background:var(--em-white);}
+
+/* dati fisici / CITES */
+body.em-app .cites-toggle{
+  background:var(--em-paper);color:var(--em-eucalyptus);border:1px dashed var(--em-fog);font-weight:500;
+  border-radius:var(--em-radius-sm);
+}
+body.em-app .cites-toggle:hover,body.em-app .cites-toggle.on{background:var(--em-mist);}
+body.em-app .cites-panel{border-top:1px dashed var(--em-border);}
+body.em-app .cites-panel h4{color:var(--em-sage);font-weight:600;letter-spacing:.06em;}
+body.em-app .grp-checkbox{font-weight:500;}
+
+/* albero genealogico */
+body.em-app .tree-side{border-radius:var(--em-radius-sm);}
+body.em-app .tree-side.paterno{background:var(--em-paper);border:1px solid var(--em-border);}
+body.em-app .tree-side.materno{background:var(--em-mist);border:1px solid var(--em-border);}
+body.em-app .tree-side .side-label{color:var(--em-text-2);font-weight:600;}
+body.em-app .tree-arrow{color:var(--em-sage);}
+body.em-app .tree-child{background:var(--em-white);border:1px solid var(--em-sage);color:var(--em-eucalyptus);font-weight:600;}
+
+/* timer */
+body.em-app .timer-panel{border-top:1px solid var(--em-border);}
+body.em-app .timer-panel > p{color:var(--em-text-2);font-size:.88rem;margin:0 0 10px;}
+body.em-app .timer-status{color:var(--em-eucalyptus);font-weight:500;}
+body.em-app .timer-note{color:var(--em-text-2);}
+
+/* notifiche (app-common.js) */
+body.em-app .bl-notif{border-radius:var(--em-radius-sm);}
+body.em-app .bl-notif.ok{background:var(--em-mist);}
+body.em-app .bl-notif.no{background:var(--em-alert-soft);}
+body.em-app .bl-notif button{font-weight:600;}
+
+/* ---------- info specie: schede statistiche ---------- */
+body.em-app .info-tab{background:var(--em-white);color:var(--em-eucalyptus);border:1px solid var(--em-border);font-weight:500;transition:background .2s var(--em-ease);}
+body.em-app .info-tab:hover{background:var(--em-mist);}
+body.em-app .info-tab.on{background:var(--em-eucalyptus);border-color:var(--em-eucalyptus);color:#fff;}
+body.em-app .info-scroll::-webkit-scrollbar-thumb{background:var(--em-fog);}
+body.em-app .info-card{
+  background:var(--em-white);border:1px solid var(--em-border);border-radius:var(--em-radius);
+  padding:16px 18px;box-shadow:var(--em-shadow);
+  border-inline-start:3px solid var(--em-sage);
+}
+body.em-app .info-card h4{color:var(--em-eucalyptus);font-weight:600;letter-spacing:.05em;font-size:.74rem;}
+body.em-app .info-card .big{color:var(--em-text);font-weight:500;font-size:1.3rem;font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+body.em-app .info-card p{color:var(--em-text-2);}
+body.em-app .info-empty,body.em-app .empty{color:var(--em-text-2);}
+
+/* ---------- storico: cartelle e schede ---------- */
+body.em-app .hist-folder{border:1px solid var(--em-border);border-radius:var(--em-radius);box-shadow:var(--em-shadow);}
+body.em-app .folder-head{background:var(--em-white);transition:background .2s var(--em-ease);}
+body.em-app .folder-head:hover{background:var(--em-paper);filter:none;}
+body.em-app .hist-folder.open .folder-head{background:var(--em-paper);border-bottom:1px solid var(--em-border);}
+body.em-app .folder-title{color:var(--em-eucalyptus);font-weight:600;}
+body.em-app .folder-sub{color:var(--em-text-2);}
+body.em-app .folder-chevron{color:var(--em-sage);}
+body.em-app .folder-photo{border-radius:10px;border:1px solid var(--em-border);}
+body.em-app .folder-photo-btn{background:var(--em-sage);}
+
+body.em-app .hist-card{border:1px solid var(--em-border);border-radius:var(--em-radius);box-shadow:0 1px 2px rgba(41,58,57,.03);}
+body.em-app .hist-head{background:var(--em-mist);border-bottom:1px solid var(--em-border);}
+body.em-app .hist-head .name{color:var(--em-eucalyptus);font-weight:600;}
+body.em-app .hist-head .species{color:var(--em-text-2);}
+body.em-app .badge{font-weight:500;letter-spacing:.05em;padding:3px 10px;}
+body.em-app .badge.attivo{background:var(--em-white);color:var(--em-eucalyptus);border:1px solid var(--em-sage);}
+body.em-app .badge.venduto{background:var(--em-fog);color:var(--em-text);}
+
+/* righe dati come tabella pulita, righe alternate chiarissime */
+body.em-app .hist-body{padding:8px 10px 6px;}
+body.em-app .hist-row{padding:10px 12px;border-bottom:none;border-radius:8px;}
+body.em-app .hist-row:nth-child(even){background:var(--em-paper);}
+body.em-app .hk{color:var(--em-text-2);font-weight:500;}
+body.em-app .hv{color:var(--em-text);font-weight:500;font-variant-numeric:tabular-nums;}
+body.em-app .pasti-wrap{padding:4px 12px 14px;}
+body.em-app .pasto-item{background:var(--em-white);border:1px solid var(--em-border);border-radius:8px;}
+body.em-app .pasto-item:nth-child(even){background:var(--em-paper);}
+body.em-app .pasto-item.empty{border:none;background:none;}
+
+/* ---------- calendario ---------- */
+body.em-app .cal-header h2{color:var(--em-eucalyptus);font-weight:600;}
+body.em-app .cal-weekdays span{color:var(--em-sage);font-weight:600;}
+body.em-app .cal-day{
+  background:var(--em-white);border:1px solid var(--em-border);border-radius:var(--em-radius-sm);
+  color:var(--em-text);font-weight:500;font-variant-numeric:tabular-nums;
+  transition:background .2s var(--em-ease), border-color .2s var(--em-ease), transform .15s var(--em-ease);
+}
+body.em-app .cal-day:hover{transform:none;background:var(--em-mist);border-color:var(--em-fog);}
+body.em-app .cal-day.has-items{background:var(--em-paper);border-color:var(--em-fog);}
+body.em-app .cal-day.today{border:2px solid var(--em-eucalyptus);color:var(--em-eucalyptus);font-weight:600;}
+body.em-app .cal-dot.pending{background:var(--em-alert);}
+body.em-app .cal-dot.done{background:var(--em-sage);}
+body.em-app .cal-dot.note{background:var(--em-eucalyptus);}
+body.em-app .cal-legend{color:var(--em-text-2);}
+
+/* finestra del giorno */
+body.em-app .day-modal-header h3{color:var(--em-eucalyptus);}
+body.em-app .day-modal-close{color:var(--em-text-2);border-radius:8px;}
+body.em-app .day-modal-close:hover{background:var(--em-mist);}
+body.em-app .day-section h4{color:var(--em-text);}
+body.em-app .day-item{background:var(--em-paper);border:1px solid var(--em-border);border-radius:var(--em-radius-sm);}
+body.em-app .day-item .del-btn{color:var(--em-alert);}
+body.em-app .day-note-item{background:var(--em-paper);border-left:3px solid var(--em-sage);border-radius:8px;}
+body.em-app .day-note-item small,
+body.em-app .day-repeat-row,body.em-app .day-time-row{color:var(--em-text-2);}
+body.em-app .day-repeat-hint{color:var(--em-eucalyptus);}
+
+/* ---------- finestre, conferme, notifiche a comparsa ---------- */
+body.em-app .modal-overlay{background:rgba(41,58,57,.38);}
+body.em-app .modal-box{border-radius:14px;border:1px solid var(--em-border);box-shadow:var(--em-shadow-lg);animation:emFade .2s var(--em-ease);}
+body.em-app .modal-actions button{border-radius:var(--em-radius-sm);font-weight:500;transition:background .2s var(--em-ease);}
+body.em-app .modal-btn-cancel{background:var(--em-white);color:var(--em-text);border:1px solid var(--em-border);}
+body.em-app .modal-btn-cancel:hover{background:var(--em-mist);}
+body.em-app .modal-btn-confirm{background:var(--em-eucalyptus);color:#fff;border:1px solid var(--em-eucalyptus);}
+body.em-app .modal-btn-confirm:hover{background:var(--em-eucalyptus-dark);}
+body.em-app .settings-doc-toggle{background:var(--em-paper);border:1px solid var(--em-border);font-weight:500;}
+body.em-app .settings-doc-toggle:hover{background:var(--em-mist);}
+body.em-app .settings-doc-content{border-color:var(--em-border);}
+
+body.em-app .toast{
+  background:var(--em-text);color:#fff;border-radius:var(--em-radius-sm);font-weight:500;
+  box-shadow:var(--em-shadow-lg);
+}
+
+/* ---------- consiglio prodotto ---------- */
+body.em-app .promo-popup{
+  background:var(--em-white);border:1px solid var(--em-border);border-radius:var(--em-radius);
+  box-shadow:var(--em-shadow-lg);font-family:var(--em-font);
+}
+body.em-app .promo-popup-head{background:var(--em-mist);border-bottom:1px solid var(--em-border);}
+body.em-app .promo-popup-tag{font:600 .62rem/1.2 var(--em-font);color:var(--em-text-2);letter-spacing:.1em;}
+body.em-app .promo-popup-tag::before{background:var(--em-sage);color:#fff;font-weight:600;}
+body.em-app .promo-popup-close{color:var(--em-text-2);}
+body.em-app .promo-popup-close:hover{background:var(--em-fog);}
+body.em-app .promo-popup-name{font-style:normal;font-weight:600;color:var(--em-text);}
+body.em-app .promo-popup-price{font-family:var(--em-font);}
+body.em-app .promo-popup-price .old{color:var(--em-text-2);}
+body.em-app .promo-popup-price .now{color:var(--em-eucalyptus);font-weight:600;}
+body.em-app .promo-popup-cta{background:var(--em-eucalyptus);color:#fff;font:500 .8rem var(--em-font);border-radius:8px;}
+body.em-app .promo-popup-cta:hover{background:var(--em-eucalyptus-dark);filter:none;}
+body.em-app .promo-popup-shop{color:var(--em-text-2);font-family:var(--em-font);}
+
+/* ---------- tablet ---------- */
+@media (max-width:1023px){
+  body.em-app .topbar-inner{max-width:1100px;}
+}
+
+/* ---------- telefono ---------- */
+@media (max-width:640px){
+  body.em-app{font-size:14.5px;}
+  body.em-app .brand-logo{height:26px;padding:4px 8px;}
+  body.em-app .nav-group{background:transparent;padding:0;}
+  body.em-app .topbar-inner .nav-group .nav-btn{background:rgba(255,255,255,.10);}
+  body.em-app .topbar-inner .nav-group .nav-btn.active{background:var(--em-sage);}
+  body.em-app .panel{padding:16px;border-radius:var(--em-radius);}
+  body.em-app .wrap{padding-top:16px;}
+  body.em-app > .view{padding:16px 10px 0;}
+  body.em-app .chick-card{padding:14px;}
+  body.em-app .hist-row{padding:9px 10px;}
+  body.em-app .btn-action{box-shadow:0 4px 14px rgba(41,58,57,.14);}
+}

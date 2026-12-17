@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<!-- sicurezza: siti da cui la pagina può caricare risorse (se cambi progetto Supabase, cambia anche qui) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://lavolieradibarbiani.it https://www.lavolieradibarbiani.it; connect-src 'self' https://fcsosjlbkcwuxicvqcxl.supabase.co wss://fcsosjlbkcwuxicvqcxl.supabase.co; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script src="ui.js"></script>
+<script src="bl-core.js"></script>
+<script src="lang/dashboard.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BirdLine | Scegli categoria</title>
+<meta name="theme-color" content="#6b81da">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BirdLine">
+<style>
+  /* Colori originali BirdLine — i colori base stanno in theme-originale.css */
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--em-paper);
+    color:var(--em-text);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:72px 16px 120px;
+    line-height:1.5;
+  }
+  /* fascia decorativa in alto */
+  body::before{
+    content:"";position:fixed;inset:0 0 auto 0;height:220px;z-index:-1;
+    background:var(--em-mist);border-bottom:1px solid var(--em-border);
+  }
+  h1{
+    font-size:1.6rem;
+    font-weight:600;
+    letter-spacing:-.01em;
+    color:var(--em-eucalyptus);
+    margin:0 0 8px;
+    text-align:center;
+  }
+  p.subtitle{
+    color:var(--em-text-2);
+    margin:0 0 32px;
+    text-align:center;
+    max-width:520px;
+  }
+  .cards{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));
+    gap:18px;
+    width:100%;
+    max-width:1000px;
+  }
+  a.card{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:flex-start;
+    gap:10px;
+    text-decoration:none;
+    color:var(--em-text);
+    background:var(--em-white);
+    border:1px solid var(--em-border);
+    border-radius:12px;
+    padding:28px 20px 24px;
+    box-shadow:var(--em-shadow);
+    transition:transform .25s var(--em-ease), box-shadow .25s var(--em-ease), border-color .25s var(--em-ease);
+  }
+  a.card:hover{
+    transform:translateY(-2px);
+    border-color:var(--em-fog);
+    box-shadow:0 10px 26px rgba(139,158,232,.09);
+  }
+  a.card:focus-visible{outline:none;box-shadow:var(--em-focus);border-color:var(--em-sage);}
+  a.card .emoji{
+    font-size:2rem;line-height:1;
+    width:64px;height:64px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    background:var(--em-mist);border:1px solid var(--em-border);
+    transition:background .25s var(--em-ease);
+  }
+  a.card:hover .emoji{filter:brightness(.96);}
+  a.card .emoji .bl-ic{width:30px;height:30px;vertical-align:0;}
+  a.card .title{
+    font-size:1.05rem;
+    font-weight:600;
+    color:var(--em-eucalyptus);
+    text-align:center;
+  }
+  a.card .desc{
+    font-size:.82rem;
+    color:var(--em-text-2);
+    text-align:center;
+  }
+  a.card.card-storico{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:20px 22px;
+    background:var(--em-eucalyptus);border-color:var(--em-eucalyptus);color:#fff;}
+  a.card.card-storico:hover{background:var(--em-eucalyptus-dark);}
+  a.card.card-storico .emoji{width:52px;height:52px;font-size:1.6rem;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.18);}
+  a.card.card-storico .title{color:#fff;}
+  a.card.card-storico .desc{flex:1 1 260px;text-align:start;color:rgba(255,255,255,.82);}
+  .userbar{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;
+    font-size:.82rem;color:var(--em-text-2);margin-bottom:28px;min-height:30px;
+    background:var(--em-white);border:1px solid var(--em-border);border-radius:999px;padding:5px 6px 5px 16px;
+  }
+  .userbar:empty{visibility:hidden;}
+  .userbar strong{font-weight:500;color:var(--em-text);}
+  .userbar button{
+    border:none;border-radius:999px;padding:7px 14px;cursor:pointer;
+    background:var(--em-eucalyptus);color:#fff;font-weight:500;font-size:.8rem;
+    transition:background .2s var(--em-ease);
+  }
+  .userbar button:hover{background:var(--em-eucalyptus-dark);}
+  footer{
+    margin-top:44px;
+    font-size:.76rem;
+    color:var(--em-text-2);
+    text-align:center;
+  }
+  @media(max-width:480px){
+    a.card{padding:22px 14px 18px;}
+    .userbar{border-radius:14px;padding:8px 12px;}
+  }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+<link rel="stylesheet" href="theme-originale.css">
+</head>
+<body>
+  <a href="home.html" id="backHomeBtn" title="Torna alla Home" style="position:fixed;top:14px;right:14px;z-index:99999;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#2b2f77;color:#fff;text-decoration:none;font-size:20px;box-shadow:0 4px 12px rgba(43,47,119,.35);">←</a>
+  <h1>Gestione allevamento a mano</h1>
+  <div class="userbar" id="userbar" style="display:none"></div>
+
+  <div class="cards">
+    <a class="card" href="index-cani.html">
+      <span class="emoji">🐕</span>
+      <span class="title">Cani</span>
+      <span class="desc">Cuccioli e adulti: crescita, alimentazione e salute</span>
+    </a>
+    <a class="card" href="index-gatti.html">
+      <span class="emoji">🐈</span>
+      <span class="title">Gatti</span>
+      <span class="desc">Gattini e adulti: crescita, alimentazione e salute</span>
+    </a>
+    <a class="card" href="index-rettili.html">
+      <span class="emoji">🦎</span>
+      <span class="title">Rettili</span>
+      <span class="desc">Serpenti, sauri, gechi e tartarughe</span>
+    </a>
+    <a class="card" href="index-roditori.html">
+      <span class="emoji">🐹</span>
+      <span class="title">Roditori</span>
+      <span class="desc">Criceti, cavie, cincillà, ratti e scoiattoli</span>
+    </a>
+    <a class="card" href="index-volatili.html">
+      <span class="emoji">🐦</span>
+      <span class="title">Volatili</span>
+      <span class="desc">Allevamento a mano di uccelli e pulli</span>
+    </a>
+    <a class="card" href="index-pesci.html">
+      <span class="emoji">🐠</span>
+      <span class="title">Pesci</span>
+      <span class="desc">Acqua dolce e acqua marina, acquario e avannotti</span>
+    </a>
+    <a class="card" href="index-invertebrati.html">
+      <span class="emoji">🦂</span>
+      <span class="title">Invertebrati</span>
+      <span class="desc">Tarantole, scorpioni, insetti, gamberetti e lumache</span>
+    </a>
+  </div>
+
+  <footer>BirdLine · La Voliera di Barbiani</footer>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm'
+const supabase = createClient(
+  'https://fcsosjlbkcwuxicvqcxl.supabase.co',
+  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZjc29zamxia2N3dXhpY3ZxY3hsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODU1NDgyNTMsImV4cCI6MjEwMTEyNDI1M30.OSqSjHjXDqyQoynWPjwZJNZoA5PQig6wVyhMo1f9jqU'
+);
+const SKIP_KEY = 'birdline_skip_auth';
+const bar = document.getElementById('userbar');
+
+const { data: { session } } = await supabase.auth.getSession();
+let skipped = false;
+try{ skipped = localStorage.getItem(SKIP_KEY) === '1'; }catch(_){}
+
+if (session){
+  bar.innerHTML = '<span>Accesso come <strong></strong></span><button type="button" id="btnLogout">Esci</button>';
+  bar.querySelector('strong').textContent = session.user.email;
+} else if (skipped){
+  bar.innerHTML = '<span>Senza account (dati solo su questo dispositivo)</span><button type="button" id="btnLogout">Accedi</button>';
+} else {
+  // non loggato e non ha scelto "salta": torna alla pagina di accesso
+  window.location.replace('index.html');
+}
+
+const btn = document.getElementById('btnLogout');
+if (btn) btn.addEventListener('click', async () => {
+  await supabase.auth.signOut();
+  try{ localStorage.removeItem(SKIP_KEY); }catch(_){}
+  window.location.href = 'index.html';
+});
+</script>
+<script>
+  /* colore e icona scelti per ogni categoria; le categorie nascoste non compaiono */
+  (function () {
+    if (!window.BL) return;
+    var cards = document.querySelector('.cards'), showAll = false;
+    function paint() {
+      var hidden = 0;
+      cards.querySelectorAll('a.card').forEach(function (a) {
+        var c = BL.cat((BL.catOfPage(a.getAttribute('href')) || {}).key);
+        if (!c) return;
+        var ic = a.querySelector('.emoji');
+        ic.innerHTML = BL.icon(c.icon);
+        ic.style.cssText = 'color:' + c.color + ';background:' + c.color + '1f;border-color:' + c.color + '40;';
+        a.style.borderTop = '3px solid ' + c.color;
+        a.style.display = c.hidden && !showAll ? 'none' : '';
+        a.style.opacity = c.hidden ? '.55' : '';
+        if (c.hidden) hidden++;
+      });
+      var n = document.getElementById('hiddenNote');
+      if (!n) { n = document.createElement('p'); n.id = 'hiddenNote'; n.style.cssText = 'margin:18px 0 0;font-size:.82rem;color:var(--em-text-2);text-align:center;'; cards.after(n); }
+      n.innerHTML = hidden ? (hidden + ' ' + (hidden === 1 ? 'categoria nascosta' : 'categorie nascoste') + ' · <a href="#" id="toggleHidden" style="color:var(--em-eucalyptus);font-weight:600">' + (showAll ? 'Nascondi' : 'Mostra') + '</a>') : '';
+      var t = document.getElementById('toggleHidden');
+      if (t) t.onclick = function (e) { e.preventDefault(); showAll = !showAll; paint(); };
+    }
+    paint();
+    document.addEventListener('bl:change', paint);
+  })();
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+</script>
+<script src="bl-nav.js"></script>
+<script src="config.js"></script>
+<script src="paco.js" defer></script>
+</body>
+</html>

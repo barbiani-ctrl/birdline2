@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<!-- sicurezza: siti da cui la pagina può caricare risorse (se cambi progetto Supabase, cambia anche qui) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://lavolieradibarbiani.it https://www.lavolieradibarbiani.it; connect-src 'self' https://fcsosjlbkcwuxicvqcxl.supabase.co wss://fcsosjlbkcwuxicvqcxl.supabase.co; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script src="ui.js"></script>
+<script src="bl-core.js"></script>
+<script src="bl-allevamento.js"></script>
+<script src="lang/dashboard.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>BirdLine | Allevamento</title>
+<meta name="theme-color" content="#6b81da">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BirdLine">
+<style>
+  *{box-sizing:border-box;}
+  body{margin:0;color:var(--em-text);min-height:100vh;line-height:1.5;font-size:15px;padding:18px 16px calc(110px + env(safe-area-inset-bottom));}
+  .wrap{max-width:920px;margin:0 auto;}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;}
+  .top img{height:42px;width:auto;}
+  .top a{font-size:.8rem;font-weight:600;color:var(--em-eucalyptus);text-decoration:none;}
+  h1{font-size:1.4rem;font-weight:600;color:var(--em-eucalyptus);margin:0 0 4px;}
+  h2{font-size:1rem;font-weight:600;color:var(--em-eucalyptus);margin:0 0 10px;}
+  h3{font-size:.92rem;font-weight:600;margin:0;color:var(--em-eucalyptus);}
+  .sub{color:var(--em-text-2);font-size:.86rem;margin:0 0 14px;}
+  .muted{color:var(--em-text-2);font-size:.82rem;margin:4px 0;}
+  .hint{font-size:.76rem;color:var(--em-text-2);margin:8px 0 0;}
+  .card{background:var(--em-white);border:1px solid var(--em-border);border-radius:12px;padding:14px;margin-bottom:14px;box-shadow:var(--em-shadow);}
+  .card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap;}
+  .card-h h2{margin:0;}
+  .seg{display:flex;background:var(--em-mist);border-radius:11px;padding:3px;gap:3px;margin-bottom:14px;position:sticky;top:6px;z-index:5;}
+  .seg button{flex:1;border:none;background:none;border-radius:9px;padding:9px 6px;font:600 .84rem var(--em-font);color:var(--em-text-2);cursor:pointer;}
+  .seg button.on{background:var(--em-white);color:var(--em-eucalyptus);box-shadow:0 1px 4px rgba(139,158,232,.25);}
+  .view{display:none;} .view.on{display:block;animation:rise .3s var(--em-ease) both;}
+  @keyframes rise{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}
+  @media(min-width:640px){.stats{grid-template-columns:repeat(4,1fr);}}
+  .stat{background:var(--em-white);border:1px solid var(--em-border);border-radius:12px;padding:11px 13px;box-shadow:var(--em-shadow);border-inline-start:3px solid var(--em-sage);}
+  .stat b{display:block;font-size:1.45rem;font-weight:500;line-height:1.2;font-variant-numeric:tabular-nums;}
+  .stat span{font-size:.74rem;font-weight:500;color:var(--em-eucalyptus);}
+  .mini{border:none;border-radius:9px;padding:7px 11px;background:var(--em-eucalyptus);color:#fff;font:600 .78rem var(--em-font);cursor:pointer;white-space:nowrap;}
+  .mini.ghost{background:var(--em-mist);color:var(--em-eucalyptus);}
+  .mini.del{background:rgba(243,165,163,.20);color:#d75a56;}
+  .mini.warn{background:#f2a600;color:#fff;}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;}
+  .btn{flex:1;border:none;border-radius:10px;padding:11px 14px;font-weight:600;font-size:.9rem;cursor:pointer;font-family:inherit;}
+  .btn.go{background:var(--em-eucalyptus);color:#fff;} .btn.ghost{background:var(--em-mist);color:var(--em-eucalyptus);}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+  .tools select,.tools input[type=search]{flex:1 1 140px;min-width:0;padding:9px 10px;border-radius:10px;border:1px solid var(--em-border);background:var(--em-white);color:var(--em-text);font:15px var(--em-font);}
+  .tools label.ck{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;color:var(--em-text-2);}
+  .form{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px;padding:12px;border-radius:11px;background:var(--em-mist);}
+  .form label{display:flex;flex-direction:column;gap:3px;font-size:.74rem;color:var(--em-text-2);font-weight:500;}
+  .form .full{grid-column:1/-1;}
+  .form input,.form select,.form textarea{padding:9px 10px;border-radius:9px;border:1px solid var(--em-border);background:var(--em-white);color:var(--em-text);font:15px var(--em-font);width:100%;min-width:0;}
+  .form textarea{min-height:56px;resize:vertical;}
+  @media(min-width:640px){.form.f3{grid-template-columns:repeat(3,1fr);} .form.f4{grid-template-columns:repeat(4,1fr);}}
+  .badge{font-size:.64rem;font-weight:600;padding:2px 8px;border-radius:999px;letter-spacing:.03em;color:var(--em-eucalyptus);border:1px solid var(--em-sage);white-space:nowrap;}
+  .badge.off{background:var(--em-fog);border-color:var(--em-fog);color:var(--em-text);}
+  .empty{text-align:center;color:var(--em-text-2);padding:28px 16px;background:var(--em-white);border-radius:12px;border:1px dashed var(--em-fog);margin-bottom:14px;}
+  .empty .e{font-size:1.8rem;display:block;margin-bottom:4px;}
+  .cdot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-inline-end:6px;vertical-align:1px;}
+
+  /* coppie */
+  .pair{border-inline-start:4px solid var(--c,#6b81da);}
+  .pair .ph{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;}
+  .pair .pn{font-weight:600;font-size:1rem;color:var(--em-eucalyptus);}
+  .pair .pm{font-size:.78rem;color:var(--em-text-2);}
+  .sum{font-size:.92rem;color:var(--em-text-2);margin:0 0 14px;line-height:1.6;}
+  .sum b{color:var(--em-text);font-weight:600;font-variant-numeric:tabular-nums;}
+  .sum.small{font-size:.84rem;margin:8px 0 4px;}
+  .cl{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--em-border);font-size:.84rem;flex-wrap:wrap;}
+  .cl .tx{flex:1;min-width:180px;}
+  /* stato + Aggiorna + ✕ restano insieme su una riga (prima il ✕ finiva da solo sotto) */
+  .cl .ca{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;margin-inline-start:auto;}
+  @media(max-width:640px){
+    .cl{gap:6px 10px;}
+    .cl .tx{flex:1 1 100%;}
+    .cl .ca{flex:1 1 100%;}
+    .cl .ca .due{margin-inline-end:auto;}
+    .pair > .btns .mini{flex:1 1 auto;padding:7px 8px;}
+  }
+  .cl .tx b{font-weight:600;} .cl .tx small{display:block;color:var(--em-text-2);font-size:.75rem;}
+  .cl .due{font-size:.74rem;font-weight:600;padding:3px 8px;border-radius:999px;background:rgba(242,166,0,.14);color:#8a6200;white-space:nowrap;}
+  .cl .due.ok{background:rgba(0,184,148,.13);color:#0b7a62;} .cl .due.late{background:rgba(236,70,71,.12);color:#b8403c;}
+  .up{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--em-border);font-size:.86rem;}
+  .up:first-of-type{border-top:none;} .up .tx{flex:1;min-width:0;} .up small{display:block;color:var(--em-text-2);font-size:.75rem;}
+  .up .when{font-weight:600;font-size:.8rem;color:var(--em-eucalyptus);white-space:nowrap;}
+
+  /* registro */
+  .regwrap{overflow-x:auto;margin:0 -14px;padding:0 14px;}
+  table.reg{width:100%;border-collapse:collapse;font-size:.8rem;min-width:760px;}
+  .reg th{text-align:start;font-size:.7rem;font-weight:600;color:var(--em-text-2);padding:7px 6px;border-bottom:1px solid var(--em-border);white-space:nowrap;}
+  .reg td{padding:8px 6px;border-bottom:1px solid var(--em-border);vertical-align:top;}
+  .reg tr.missing td{background:rgba(242,166,0,.08);}
+  .reg .dir{font-weight:700;font-size:.7rem;padding:2px 7px;border-radius:6px;white-space:nowrap;}
+  .reg .dir.in{background:rgba(0,184,148,.13);color:#0b7a62;} .reg .dir.out{background:rgba(236,70,71,.12);color:#b8403c;}
+  .reg small{color:var(--em-text-2);display:block;}
+  .reg .act{white-space:nowrap;text-align:end;}
+  .reg .act button{border:none;background:none;cursor:pointer;color:var(--em-eucalyptus);font:600 .74rem var(--em-font);padding:3px 4px;}
+  .reg .act button.x{color:var(--em-text-2);}
+  .reg .sx{display:none;}
+  /* telefono: ogni movimento è una scheda invece di una riga larga da scorrere di lato (la stampa resta a tabella) */
+  @media screen and (max-width:640px){
+    .regwrap{overflow:visible;margin:0;padding:0;}
+    table.reg{min-width:0;display:block;font-size:.84rem;}
+    .reg thead{display:none;}
+    .reg tbody{display:flex;flex-direction:column;gap:8px;}
+    .reg tr{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;padding:10px 12px;border:1px solid var(--em-border);border-radius:11px;background:var(--em-white);}
+    .reg tr.missing{background:rgba(242,166,0,.08);border-color:rgba(242,166,0,.35);}
+    .reg td,.reg tr.missing td{display:block;padding:0;border:none;background:none;}
+    .reg td.n{font-size:.72rem;color:var(--em-text-2);font-variant-numeric:tabular-nums;}
+    .reg td.n:empty{display:none;}
+    .reg td.n:not(:empty)::before{content:"N. ";}
+    .reg td.dt{font-weight:600;}
+    .reg td.rs{flex:1 1 auto;min-width:0;color:var(--em-text-2);font-size:.78rem;text-align:end;}
+    .reg td.an{flex:1 1 100%;margin-top:4px;}
+    .reg td.an b{font-size:.95rem;} .reg .sx{display:inline;}
+    .reg td.sxc,.reg td.f.no{display:none;}
+    .reg td.f{flex:1 1 100%;font-size:.8rem;}
+    .reg td.f::before{content:attr(data-l) ": ";color:var(--em-text-2);font-size:.74rem;}
+    .reg td.act{flex:1 1 100%;display:flex;justify-content:flex-end;gap:6px;margin-top:4px;padding-top:6px;border-top:1px solid var(--em-border);}
+    .reg .act button{padding:6px 8px;font-size:.8rem;}
+    .reg .act button.mini.warn{background:#f2a600;color:#fff;border-radius:8px;padding:6px 12px;}
+  }
+  #printReg{display:none;}
+
+  /* etichette */
+  .pick{display:flex;flex-direction:column;max-height:320px;overflow:auto;border:1px solid var(--em-border);border-radius:10px;}
+  .pick label{display:flex;align-items:center;gap:9px;padding:8px 10px;border-top:1px solid var(--em-border);font-size:.86rem;cursor:pointer;}
+  .pick label:first-child{border-top:none;}
+  .pick label small{color:var(--em-text-2);font-size:.75rem;}
+  .pick input{width:18px;height:18px;flex-shrink:0;}
+  .labels{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:12px;}
+  .labels.big{grid-template-columns:repeat(auto-fill,minmax(320px,1fr));}
+  .lab{display:flex;gap:10px;align-items:center;background:#fff;color:#1f2333;border:1px dashed #9aa3c0;border-radius:10px;padding:8px 10px;break-inside:avoid;
+    border-inline-start:6px solid var(--c,#6b81da);font-family:var(--em-font);}
+  .lab .bla-qr{width:84px;height:84px;flex-shrink:0;}
+  .labels.big .lab .bla-qr{width:120px;height:120px;}
+  .lab .lt{min-width:0;flex:1;font-size:.72rem;line-height:1.35;}
+  .lab .lt b{display:block;font-size:.98rem;line-height:1.2;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .labels.big .lab .lt{font-size:.82rem;} .labels.big .lab .lt b{font-size:1.15rem;}
+  .lab .lt span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .lab .lt .cat{text-transform:uppercase;letter-spacing:.06em;font-size:.6rem;font-weight:700;color:var(--c,#6b81da);}
+  .warnbox{background:rgba(242,166,0,.12);color:#7a5600;border-radius:10px;padding:9px 11px;font-size:.8rem;margin:10px 0;}
+
+  @media print{
+    @page{margin:10mm;}
+    html,body{background:#fff!important;filter:none!important;}
+    body{padding:0!important;zoom:1!important;}
+    #blBottomNav,#blPromo,#paco-btn,#paco-panel,#blTopBar,.top,.seg,.noprint,#blSetOverlay{display:none!important;}
+    .view{display:none!important;animation:none!important;}
+    body.p-reg #view-registro,body.p-lab #view-etichette{display:block!important;}
+    body.p-reg #view-registro > :not(.printme){display:none!important;}
+    body.p-lab #view-etichette > :not(.printme){display:none!important;}
+    .card{box-shadow:none!important;border:none!important;padding:0!important;}
+    #printReg{display:block;margin-bottom:10px;border-bottom:2px solid #5C6FC2;padding-bottom:6px;font-size:12px;}
+    #printReg b{font-size:15px;}
+    .regwrap{overflow:visible;margin:0;padding:0;}
+    table.reg{min-width:0;font-size:9.5px;}
+    .reg .act{display:none;}
+    .reg tr{break-inside:avoid;}
+    .labels{grid-template-columns:repeat(3,1fr)!important;gap:4mm!important;margin:0!important;}
+    .labels.big{grid-template-columns:repeat(2,1fr)!important;}
+    .lab{border:1px dashed #888!important;}
+    *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+  }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+<link rel="stylesheet" href="theme-originale.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <img src="img/birdline-logo.png" alt="BirdLine">
+    <a href="home.html">← Home</a>
+  </div>
+  <h1>🐣 Allevamento</h1>
+  <p class="sub">Coppie e covate, registro di carico e scarico ed etichette con codice QR, per tutte le categorie.</p>
+
+  <div class="seg" id="tabs" role="tablist">
+    <button type="button" data-v="coppie" class="on">💞 Coppie e covate</button>
+    <button type="button" data-v="registro">📒 Registro</button>
+    <button type="button" data-v="etichette">🏷️ Etichette QR</button>
+  </div>
+
+  <section class="view on" id="view-coppie"></section>
+  <section class="view" id="view-registro"></section>
+  <section class="view" id="view-etichette"></section>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm';
+const CFG = window.BL_CONFIG || {};
+const BL = window.BL, A = window.BLA, esc = BL.esc;
+const T = s => (window.BL_I18N ? window.BL_I18N.t(s) : s);
+let supabase = null;
+try { supabase = createClient(CFG.supabaseUrl, CFG.supabaseAnonKey); window.supabase = supabase; } catch (e) {}
+
+/* ---------- accesso: come la Home ---------- */
+let session = null;
+try { session = supabase ? (await supabase.auth.getSession()).data.session : null; } catch (e) {}
+let skipped = false;
+try { skipped = localStorage.getItem('birdline_skip_auth') === '1'; } catch (e) {}
+if (!session && !skipped) location.replace('index.html');
+async function loadCloud() {
+  if (!supabase || !session) return null;
+  try {
+    const { data } = await supabase.from('user_data').select('content').eq('user_id', session.user.id).maybeSingle();
+    return data && data.content && data.content.__multiApp ? data.content : null;
+  } catch (e) { return null; }
+}
+
+/* ---------- utilità ---------- */
+const today = () => BL.dk(Date.now());
+const val = (root, sel) => { const el = root.querySelector(sel); return el ? el.value.trim() : ''; };
+const numOrNull = v => { const n = parseInt(v, 10); return isNaN(n) ? '' : n; };
+const pctTxt = p => p == null ? '—' : Math.round(p * 100) + '%';
+const catsWithAnimals = () => BL.cats(true).filter(c => !c.hidden || BL.animals().some(a => a._cat.key === c.key));
+const catOptions = (sel, withAll) => (withAll ? `<option value="">${esc(T('Tutte le categorie'))}</option>` : '') +
+  catsWithAnimals().map(c => `<option value="${c.key}"${c.key === sel ? ' selected' : ''}>${esc(T(c.title))}</option>`).join('');
+const byKey = () => { const m = {}; BL.animals().forEach(a => { m[a._key] = a; }); return m; };
+const curName = (key, fallback) => { const a = byKey()[key]; return a ? A.nameOf(a) : (fallback || '?'); };
+
+/* ---------- schede ---------- */
+const VIEWS = ['coppie', 'registro', 'etichette'];
+let view = 'coppie';
+function show(v) {
+  if (!VIEWS.includes(v)) v = 'coppie';
+  view = v;
+  VIEWS.forEach(x => document.getElementById('view-' + x).classList.toggle('on', x === v));
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  if (location.hash.slice(1) !== v) history.replaceState(null, '', '#' + v);
+  render();
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => show(b.dataset.v));
+function render() { A.injectCss(); if (view === 'coppie') renderPairs(); else if (view === 'registro') renderReg(); else renderLabels(); }
+document.addEventListener('bl:change', () => { if (!busy) render(); });
+window.addEventListener('storage', e => { if (e.key && /^(nido_|birdline_)/.test(e.key)) render(); });
+let busy = false;   // durante un salvataggio ridisegno io alla fine (non a ogni evento)
+function save(fn) { busy = true; try { fn(); } finally { busy = false; } render(); }
+
+/* =====================================================================
+   COPPIE E COVATE
+   ===================================================================== */
+const P = { cat: '', showOld: false, newOpen: false, newCat: '', clutchFor: null, editClutch: null };
+function pairForm() {
+  const cats = catsWithAnimals().filter(c => BL.animals().some(a => a._cat.key === c.key && !a.venduto));
+  if (!cats.length) return `<p class="muted">${esc(T('Prima salva qualche animale in una categoria: poi potrai formare le coppie.'))}</p>`;
+  const ck = P.newCat && cats.some(c => c.key === P.newCat) ? P.newCat : (P.cat || cats[0].key);
+  P.newCat = ck;
+  return `<form class="form f3" id="pForm" autocomplete="off">
+    <label class="full">${esc(T('Categoria'))}<select id="pCat">${cats.map(c => `<option value="${c.key}"${c.key === ck ? ' selected' : ''}>${esc(T(c.title))}</option>`).join('')}</select></label>
+    <label>♂ ${esc(T('Maschio'))}<select id="pM" required>${A.animalOptions(ck, 'M')}</select></label>
+    <label>♀ ${esc(T('Femmina'))}<select id="pF" required>${A.animalOptions(ck, 'F')}</select></label>
+    <label>${esc(T('Coppia formata il'))}<input type="date" id="pDate" value="${today()}"></label>
+    <label>${esc(T('Gabbia / voliera / box'))}<input type="text" id="pCage" maxlength="40" placeholder="es. Gabbia 4"></label>
+    <label class="full">${esc(T('Note'))}<input type="text" id="pNote" maxlength="140"></label>
+    <div class="full" id="pCoi"></div>
+    <div class="btns full"><button type="submit" class="btn go">${esc(T('Salva coppia'))}</button><button type="button" class="btn ghost" id="pCancel">${esc(T('Annulla'))}</button></div>
+  </form>`;
+}
+function clutchForm(p, c) {
+  const b = A.breed(p.cat); c = c || {};
+  return `<form class="form f4" data-cform="${p.id}" data-cid="${c.id || ''}" autocomplete="off">
+    <label>${esc(T(b.start))}<input type="date" name="start" value="${esc(c.start || today())}" required></label>
+    <label>${esc(T(b.dayLbl))}<input type="number" name="days" min="1" max="400" value="${esc(c.days || b.days)}" inputmode="numeric"></label>
+    <label>${esc(T(b.count))}<input type="number" name="count" min="0" max="999" value="${esc(c.count ?? '')}" inputmode="numeric"></label>
+    ${b.fertile ? `<label>${esc(T(b.fertile))}<input type="number" name="fertile" min="0" max="999" value="${esc(c.fertile ?? '')}" inputmode="numeric"></label>` : ''}
+    <label>${esc(T(b.born))}<input type="number" name="born" min="0" max="999" value="${esc(c.born ?? '')}" inputmode="numeric"></label>
+    <label>${esc(T(b.weaned))}<input type="number" name="weaned" min="0" max="999" value="${esc(c.weaned ?? '')}" inputmode="numeric"></label>
+    <label class="full">${esc(T('Note'))}<input type="text" name="note" maxlength="140" value="${esc(c.note || '')}"></label>
+    <p class="hint full">${c.id ? '' : esc(T('Ti creo i promemoria nel Calendario')) + ': ' + esc(T(b.due).toLowerCase()) + (b.check ? ' ' + esc(T('e')) + ' ' + esc(T(b.check.label).toLowerCase()) + ' (' + T('giorno') + ' ' + b.check.day + ')' : '') + '.'}</p>
+    <div class="btns full"><button type="submit" class="btn go">${esc(T(c.id ? 'Salva modifiche' : 'Salva'))} ${esc(T(b.unit).toLowerCase())}</button><button type="button" class="btn ghost" data-ccancel>${esc(T('Annulla'))}</button></div>
+  </form>`;
+}
+function renderPairs() {
+  const box = document.getElementById('view-coppie');
+  const all = A.pairs(), year = new Date().getFullYear();
+  const list = all.filter(p => (!P.cat || p.cat === P.cat) && (P.showOld || p.active !== false));
+  const active = all.filter(p => p.active !== false && (!P.cat || p.cat === P.cat));
+  const thisYear = []; all.forEach(p => (!P.cat || p.cat === P.cat) && (p.clutches || []).forEach(c => { if (String(c.start || '').slice(0, 4) === String(year)) thisYear.push(Object.assign({ _cat: p.cat }, c)); }));
+  const r = A.rates(thisYear, P.cat || 'volatili');
+  const born = thisYear.reduce((s, c) => s + (parseInt(c.born, 10) || 0), 0);
+  const up = A.upcoming(21).filter(u => !P.cat || u.pair.cat === P.cat);
+  let h = `<p class="sum">` + [
+      `<b>${active.length}</b> ${esc(T(active.length === 1 ? 'coppia attiva' : 'coppie attive'))}`,
+      `<b>${thisYear.length}</b> ${esc(T('covate / cucciolate nel'))} ${year}`,
+      born ? `<b>${born}</b> ${esc(T('nati'))}` : '',
+      r.hatchPct != null ? `<b>${pctTxt(r.hatchPct)}</b> ${esc(T('nascite riuscite'))}` : ''
+    ].filter(Boolean).join(' · ') + `</p>`;
+  h += `<div class="card"><div class="card-h"><h2>⏳ ${esc(T('Prossime nascite'))}</h2></div>` + (up.length ? up.map(u => {
+      const b = A.breed(u.pair.cat), c = BL.cat(u.pair.cat), d = Math.round((BL.dk(u.due) === today() ? 0 : (u.due - Date.now()) / BL.DAY));
+      return `<div class="up"><span class="cdot" style="background:${c.color}"></span><div class="tx"><b>${esc(T(b.due))} · ${esc(pairLabel(u.pair))}</b><small>${esc(T(b.unit))} ${esc(T('del'))} ${esc(A.fmtDate(u.clutch.start))}${u.clutch.count !== '' && u.clutch.count != null ? ' · ' + esc(u.clutch.count) + ' ' + esc(T(b.count).toLowerCase()) : ''}</small></div>` +
+        `<span class="when">${d < 0 ? esc(T('in ritardo')) : d === 0 ? esc(T('oggi')) : esc(T('tra')) + ' ' + d + ' ' + esc(T(d === 1 ? 'giorno' : 'giorni'))}</span></div>`;
+    }).join('') : `<p class="muted">${esc(T('Nessuna nascita prevista nelle prossime 3 settimane.'))}</p>`) + `</div>`;
+
+  h += `<div class="tools"><select id="pFilt" aria-label="${esc(T('Categoria'))}">${catOptions(P.cat, true)}</select>` +
+    `<label class="ck"><input type="checkbox" id="pOld"${P.showOld ? ' checked' : ''}> ${esc(T('Mostra anche le coppie divise'))}</label>` +
+    `<button type="button" class="mini" id="pNew">+ ${esc(T('Nuova coppia'))}</button></div>`;
+  if (P.newOpen) h += `<div class="card">${pairForm()}</div>`;
+
+  h += list.length ? list.map(pairCard).join('') :
+    `<div class="empty"><span class="e">💞</span>${esc(T(all.length ? 'Nessuna coppia con questi filtri.' : 'Nessuna coppia ancora. Premi «+ Nuova coppia», scegli maschio e femmina: BirdLine ti dice subito se sono parenti.'))}</div>`;
+  box.innerHTML = h;
+  bindPairs(box);
+}
+function pairLabel(p) { return curName(p.male, p.maleName) + ' × ' + curName(p.female, p.femaleName); }
+function pairCard(p) {
+  const c = BL.cat(p.cat) || { color: '#6b81da', title: p.cat }, b = A.breed(p.cat), cl = p.clutches || [];
+  const ped = A.pedigree(p.cat), res = ped.pair(p.male, p.female);
+  const r = A.rates(cl, p.cat);
+  let h = `<div class="card pair" style="--c:${c.color}"><div class="ph"><div><div class="pn">${esc(pairLabel(p))}</div>` +
+    `<div class="pm"><span class="cdot" style="background:${c.color}"></span>${esc(T(c.title))}${p.cage ? ' · ' + esc(p.cage) : ''}${p.since ? ' · ' + esc(T('dal')) + ' ' + esc(A.fmtDate(p.since)) : ''}${p.note ? ' · ' + esc(p.note) : ''}</div></div>` +
+    `<div class="btns" style="flex:0 0 auto">${res ? A.badge(res.coi) : ''}${p.active === false ? `<span class="badge off">${esc(T('Divisa'))}</span>` : ''}</div></div>`;
+  h += `<p class="sum small">` + [
+      `${cl.length} ${esc(T(cl.length === 1 ? b.unit : b.units).toLowerCase())}`,
+      b.fertile && r.fertPct != null ? `${pctTxt(r.fertPct)} ${esc(T('uova fertili'))}` : '',
+      r.hatchPct != null ? `${pctTxt(r.hatchPct)} ${esc(T(b.fertile ? 'schiuse' : 'nati vivi'))}` : '',
+      r.weanPct != null ? `${pctTxt(r.weanPct)} ${esc(T('svezzati'))}` : ''
+    ].filter(Boolean).join(' · ') + `</p>`;
+  if (res && res.coi >= 0.0625) h += `<p class="bla-warn${res.coi < 0.125 ? ' mid' : ''}">${esc(T('Questa coppia è imparentata'))}: ${esc(T('consanguineità dei figli'))} ${A.pct(res.coi)}${res.common.length ? ' (' + esc(T('antenati in comune')) + ': ' + res.common.slice(0, 3).map(x => esc(x.name)).join(', ') + ')' : ''}.</p>`;
+  h += cl.map(x => {
+    if (P.editClutch === x.id) return clutchForm(p, x);
+    const due = A.clutchDue(p, x), done = x.born !== '' && x.born != null, late = !done && due && due < Date.now() - BL.DAY;
+    const parts = [x.count !== '' && x.count != null ? x.count + ' ' + T(b.count).toLowerCase() : '', b.fertile && x.fertile !== '' && x.fertile != null ? x.fertile + ' ' + T('fertili') : '',
+      done ? x.born + ' ' + T(b.born).toLowerCase() : '', x.weaned !== '' && x.weaned != null ? x.weaned + ' ' + T(b.weaned).toLowerCase() : ''].filter(Boolean);
+    return `<div class="cl"><div class="tx"><b>${esc(T(b.unit))} ${esc(T('del'))} ${esc(A.fmtDate(x.start))}</b><small>${esc(parts.join(' · ') || T('Nessun numero ancora'))}${x.note ? ' · ' + esc(x.note) : ''}</small></div>` +
+      `<div class="ca"><span class="due${done ? ' ok' : late ? ' late' : ''}">${done ? '✓ ' + esc(T('nati')) : esc(T(b.due)) + ' ' + esc(A.fmtDate(due))}</span>` +
+      `<button type="button" class="mini ghost" data-cedit="${p.id}|${x.id}">${esc(T('Aggiorna'))}</button>` +
+      `<button type="button" class="mini del" data-cdel="${p.id}|${x.id}" aria-label="${esc(T('Elimina'))}">✕</button></div></div>`;
+  }).join('');
+  if (P.clutchFor === p.id) h += clutchForm(p);
+  h += `<div class="btns" style="margin-top:10px">` +
+    (p.active !== false ? `<button type="button" class="mini" data-cnew="${p.id}">+ ${esc(T(b.unit))}</button>` : '') +
+    `<button type="button" class="mini ghost" data-ptog="${p.id}">${esc(T(p.active === false ? 'Riforma la coppia' : 'Dividi la coppia'))}</button>` +
+    `<button type="button" class="mini del" data-pdel="${p.id}">${esc(T('Elimina coppia'))}</button></div></div>`;
+  return h;
+}
+function bindPairs(box) {
+  box.querySelector('#pFilt').onchange = e => { P.cat = e.target.value; renderPairs(); };
+  box.querySelector('#pOld').onchange = e => { P.showOld = e.target.checked; renderPairs(); };
+  box.querySelector('#pNew').onclick = () => { P.newOpen = !P.newOpen; renderPairs(); };
+  const f = box.querySelector('#pForm');
+  if (f) {
+    const pm = f.querySelector('#pM'), pf = f.querySelector('#pF'), out = f.querySelector('#pCoi');
+    const upd = () => { out.innerHTML = pm.value && pf.value ? A.pairResultHtml(A.pedigree(P.newCat).pair(pm.value, pf.value)) : ''; };
+    f.querySelector('#pCat').onchange = e => { P.newCat = e.target.value; pm.innerHTML = A.animalOptions(P.newCat, 'M'); pf.innerHTML = A.animalOptions(P.newCat, 'F'); upd(); };
+    pm.onchange = upd; pf.onchange = upd;
+    f.querySelector('#pCancel').onclick = () => { P.newOpen = false; renderPairs(); };
+    f.onsubmit = e => {
+      e.preventDefault();
+      if (!pm.value || !pf.value) return;
+      const k = byKey();
+      P.newOpen = false;
+      save(() => A.addPair({ cat: P.newCat, male: pm.value, female: pf.value, maleName: A.nameOf(k[pm.value]), femaleName: A.nameOf(k[pf.value]),
+        since: f.querySelector('#pDate').value, cage: val(f, '#pCage'), note: val(f, '#pNote') }));
+    };
+  }
+  box.querySelectorAll('[data-cnew]').forEach(b => b.onclick = () => { P.clutchFor = b.dataset.cnew; P.editClutch = null; renderPairs(); });
+  box.querySelectorAll('[data-cedit]').forEach(b => b.onclick = () => { P.editClutch = b.dataset.cedit.split('|')[1]; P.clutchFor = null; renderPairs(); });
+  box.querySelectorAll('[data-ccancel]').forEach(b => b.onclick = () => { P.clutchFor = null; P.editClutch = null; renderPairs(); });
+  box.querySelectorAll('[data-cform]').forEach(f => f.onsubmit = e => {
+    e.preventDefault();
+    const g = n => f.elements[n] ? f.elements[n].value.trim() : '';
+    const data = { start: g('start'), days: +g('days') || '', count: numOrNull(g('count')), fertile: numOrNull(g('fertile')), born: numOrNull(g('born')), weaned: numOrNull(g('weaned')), note: g('note') };
+    if (!data.start) return;
+    P.clutchFor = null; P.editClutch = null;
+    save(() => { if (f.dataset.cid) A.updateClutch(f.dataset.cform, f.dataset.cid, data); else A.addClutch(f.dataset.cform, data); });
+  });
+  box.querySelectorAll('[data-cdel]').forEach(b => b.onclick = () => {
+    const [pid, cid] = b.dataset.cdel.split('|');
+    if (confirm(T('Eliminare questa covata/cucciolata? Vengono tolti anche i suoi promemoria.'))) save(() => A.removeClutch(pid, cid));
+  });
+  box.querySelectorAll('[data-ptog]').forEach(b => b.onclick = () => {
+    const p = A.pairs().find(x => x.id === b.dataset.ptog); if (!p) return;
+    save(() => A.updatePair(p.id, { active: p.active === false, until: p.active === false ? '' : today() }));
+  });
+  box.querySelectorAll('[data-pdel]').forEach(b => b.onclick = () => {
+    if (confirm(T('Eliminare questa coppia con tutte le sue covate/cucciolate? Non si potrà recuperare.'))) save(() => A.removePair(b.dataset.pdel));
+  });
+}
+
+/* =====================================================================
+   REGISTRO DI CARICO E SCARICO
+   ===================================================================== */
+const R = { cat: '', year: String(new Date().getFullYear()), dir: '', formOpen: false, edit: null, pre: null };
+function regForm() {
+  const e = R.pre || (R.edit ? (A.regEntries().find(x => x.id === R.edit) || {}) : {});
+  const dir = e.dir || 'in', ck = e.cat || R.cat || (BL.topCats(1)[0] || catsWithAnimals()[0] || {}).key || 'volatili';
+  const animals = BL.animals().filter(a => a._cat.key === ck).sort((a, b) => A.nameOf(a).localeCompare(A.nameOf(b), 'it'));
+  return `<form class="form f3" id="rForm" autocomplete="off">
+    <label>${esc(T('Movimento'))}<select name="dir"><option value="in"${dir === 'in' ? ' selected' : ''}>⬇ ${esc(T('Carico (entrata)'))}</option><option value="out"${dir === 'out' ? ' selected' : ''}>⬆ ${esc(T('Scarico (uscita)'))}</option></select></label>
+    <label>${esc(T('Data'))}<input type="date" name="date" value="${esc(e.date || today())}" required></label>
+    <label>${esc(T('Causale'))}<select name="reason">${A.REASONS[dir].map(x => `<option${x === e.reason ? ' selected' : ''}>${esc(T(x))}</option>`).join('')}</select></label>
+    <label>${esc(T('Categoria'))}<select name="cat">${catOptions(ck)}</select></label>
+    <label class="full" style="grid-column:span 2">${esc(T('Animale'))}<select name="key"><option value="">— ${esc(T('non è in elenco: scrivo i dati qui sotto'))} —</option>${animals.map(a => { const c = A.codeOf(a); return `<option value="${esc(a._key)}"${a._key === e.key ? ' selected' : ''}>${esc(A.nameOf(a))}${A.speciesOf(a) ? ' · ' + esc(A.speciesOf(a)) : ''}${c ? ' · ' + esc(c.v) : ''}${a.venduto ? ' (' + esc(T('non più in struttura')) + ')' : ''}</option>`; }).join('')}</select></label>
+    <label class="free">${esc(T('Nome'))}<input type="text" name="name" maxlength="60" value="${esc(e.key ? '' : e.name || '')}"></label>
+    <label class="free">${esc(T('Specie / razza'))}<input type="text" name="species" maxlength="60" value="${esc(e.key ? '' : e.species || '')}"></label>
+    <label class="free">${esc(T('Anello / microchip'))}<input type="text" name="code" maxlength="60" value="${esc(e.key ? '' : e.code || '')}"></label>
+    <label class="full" style="grid-column:span 2" id="rWhoL">${esc(T(dir === 'in' ? 'Provenienza (nome, indirizzo o codice allevamento)' : 'Destinatario (nome, indirizzo o codice allevamento)'))}<input type="text" name="who" maxlength="120" value="${esc(e.who || '')}"></label>
+    <label>${esc(T('Documento (n. cessione, CITES, fattura)'))}<input type="text" name="doc" maxlength="60" value="${esc(e.doc || '')}"></label>
+    <label class="full">${esc(T('Note'))}<input type="text" name="note" maxlength="140" value="${esc(e.note || '')}"></label>
+    <div class="btns full"><button type="submit" class="btn go">${esc(T(R.edit ? 'Salva modifiche' : 'Registra movimento'))}</button><button type="button" class="btn ghost" id="rCancel">${esc(T('Annulla'))}</button></div>
+  </form>`;
+}
+function renderReg() {
+  const box = document.getElementById('view-registro'), meta = A.regMeta();
+  const rows = A.registerRows();
+  const years = [...new Set(rows.map(r => String(r.date || '').slice(0, 4)).filter(Boolean))].sort().reverse();
+  if (!years.includes(String(new Date().getFullYear()))) years.unshift(String(new Date().getFullYear()));
+  const shown = rows.filter(r => (!R.cat || r.cat === R.cat) && (!R.dir || r.dir === R.dir) && (!R.year || r.missing || String(r.date).slice(0, 4) === R.year));
+  const inN = shown.filter(r => r.dir === 'in').length, outN = shown.filter(r => r.dir === 'out' && !r.missing).length;
+  const missing = rows.filter(r => r.missing && (!R.cat || r.cat === R.cat));
+  const live = BL.animals().filter(a => !a.venduto && (!R.cat || a._cat.key === R.cat)).length;
+  let h = `<p class="sum noprint">${R.year ? esc(T('Nel')) + ' ' + R.year + ': ' : ''}<b>${inN}</b> ${esc(T(inN === 1 ? 'carico' : 'carichi'))} · <b>${outN}</b> ${esc(T(outN === 1 ? 'scarico' : 'scarichi'))} · ${esc(T('oggi in struttura'))} <b>${live}</b></p>`;
+  h += `<div class="card noprint"><div class="card-h"><h2>🏠 ${esc(T('Intestazione del registro'))}</h2></div><div class="form f3" id="rMeta" style="margin:0">
+    <label>${esc(T('Allevamento / allevatore'))}<input type="text" name="name" maxlength="80" value="${esc(meta.name || '')}"></label>
+    <label>${esc(T('Codice allevamento (RNA, ASL…)'))}<input type="text" name="code" maxlength="40" value="${esc(meta.code || '')}"></label>
+    <label>${esc(T('Indirizzo'))}<input type="text" name="addr" maxlength="120" value="${esc(meta.addr || '')}"></label></div>
+    <p class="hint">${esc(T('Compare in cima al registro stampato. Lo salvo da solo mentre scrivi.'))}</p></div>`;
+  if (missing.length) h += `<div class="warnbox noprint">⚠️ ${missing.length} ${esc(T(missing.length === 1 ? 'animale è segnato come non più in struttura ma non ha un movimento di uscita: premi «Completa» nella sua riga per indicare data, causale e destinatario.' : 'animali sono segnati come non più in struttura ma non hanno un movimento di uscita: premi «Completa» nella loro riga per indicare data, causale e destinatario.'))}</div>`;
+  h += `<div class="tools noprint"><select id="rCat" aria-label="${esc(T('Categoria'))}">${catOptions(R.cat, true)}</select>` +
+    `<select id="rYear" aria-label="${esc(T('Anno'))}"><option value="">${esc(T('Tutti gli anni'))}</option>${years.map(y => `<option${y === R.year ? ' selected' : ''}>${y}</option>`).join('')}</select>` +
+    `<select id="rDir" aria-label="${esc(T('Movimento'))}"><option value="">${esc(T('Carichi e scarichi'))}</option><option value="in"${R.dir === 'in' ? ' selected' : ''}>${esc(T('Solo carichi'))}</option><option value="out"${R.dir === 'out' ? ' selected' : ''}>${esc(T('Solo scarichi'))}</option></select>` +
+    `<button type="button" class="mini" id="rNew">+ ${esc(T('Registra movimento'))}</button><button type="button" class="mini ghost" id="rPrint">⬇ ${esc(T('Stampa / PDF'))}</button></div>`;
+  if (R.formOpen) h += `<div class="card noprint">${regForm()}</div>`;
+  const catTitle = R.cat ? T(BL.cat(R.cat).title) : T('Tutte le categorie');
+  h += `<div class="card printme"><div id="printReg"><b>${esc(T('Registro di carico e scarico'))}</b>${meta.name ? ' · ' + esc(meta.name) : ''}${meta.code ? ' · ' + esc(T('Codice')) + ' ' + esc(meta.code) : ''}${meta.addr ? '<br>' + esc(meta.addr) : ''}<br>${esc(catTitle)} · ${esc(R.year || T('tutti gli anni'))} · ${esc(T('stampato il'))} ${esc(A.fmtDate(Date.now()))}</div>`;
+  if (!shown.length) h += `<p class="muted">${esc(T('Nessun movimento con questi filtri.'))}</p>`;
+  else {
+    let n = 0;
+    h += `<div class="regwrap"><table class="reg"><thead><tr><th>N.</th><th>${esc(T('Data'))}</th><th>${esc(T('Movimento'))}</th><th>${esc(T('Causale'))}</th><th>${esc(T('Animale'))}</th><th>${esc(T('Sesso'))}</th><th>${esc(T('Anello / microchip'))}</th><th>${esc(T('Provenienza / destinatario'))}</th><th>${esc(T('Documento'))}</th><th class="act"></th></tr></thead><tbody>` +
+      shown.map(r => {
+        const c = BL.cat(r.cat);
+        const act = r.missing ? `<button type="button" class="mini warn" data-rdo="out|${esc(r.key)}">${esc(T('Completa'))}</button>`
+          : r.auto ? `<button type="button" data-rdo="in|${esc(r.key)}" title="${esc(T('Indica provenienza e causale'))}">${esc(T('Correggi'))}</button>`
+          : `<button type="button" data-redit="${r.id}">${esc(T('Modifica'))}</button><button type="button" class="x" data-rdel="${r.id}" aria-label="${esc(T('Elimina'))}">✕</button>`;
+        // data-l: etichetta del campo, mostrata quando sul telefono la riga diventa una scheda; "no" = campo vuoto (nascosto sul telefono)
+        const fld = (label, val, extra = '') => `<td class="f${val || extra ? '' : ' no'}" data-l="${esc(T(label))}">${esc(val || '—')}${extra}</td>`;
+        return `<tr class="${r.missing ? 'missing' : ''}"><td class="n">${r.missing ? '' : ++n}</td><td class="dt">${r.date ? esc(BL.fmtDay(r.date)) : '—'}</td>` +
+          `<td class="dr"><span class="dir ${r.dir}">${esc(T(r.dir === 'in' ? 'Carico' : 'Scarico'))}</span></td>` +
+          `<td class="rs">${esc(r.missing ? T('Da completare') : T(r.reason || ''))}</td>` +
+          `<td class="an"><b>${esc(r.name || '?')}</b>${r.sex === 'M' ? ' <span class="sx">♂</span>' : r.sex === 'F' ? ' <span class="sx">♀</span>' : ''}<small>${c ? '<span class="cdot" style="background:' + c.color + '"></span>' + esc(T(c.title)) : ''}${r.species ? ' · ' + esc(r.species) : ''}${r.birth ? ' · ' + esc(T('nato')) + ' ' + esc(/^\d{4}-\d{2}-\d{2}$/.test(r.birth) ? BL.fmtDay(r.birth) : r.birth) : ''}</small></td>` +
+          `<td class="sxc">${r.sex === 'M' ? '♂' : r.sex === 'F' ? '♀' : '—'}</td>` +
+          fld('Anello / microchip', r.code) + fld('Provenienza / destinatario', r.who) +
+          fld('Documento', r.doc, r.note ? `<small>${esc(r.note)}</small>` : '') +
+          `<td class="act">${act}</td></tr>`;
+      }).join('') + `</tbody></table></div>`;
+  }
+  h += `<p class="hint noprint">${esc(T('Gli ingressi senza movimento scritto usano la data in cui l\'animale è stato inserito in BirdLine: premi «Correggi» per indicare la data vera, la causale e la provenienza. Se registri un\'uscita, ricordati di segnare l\'animale come «non più in struttura» nella sua categoria.'))}</p></div>`;
+  box.innerHTML = h;
+  bindReg(box);
+}
+function bindReg(box) {
+  box.querySelector('#rCat').onchange = e => { R.cat = e.target.value; renderReg(); };
+  box.querySelector('#rYear').onchange = e => { R.year = e.target.value; renderReg(); };
+  box.querySelector('#rDir').onchange = e => { R.dir = e.target.value; renderReg(); };
+  box.querySelector('#rNew').onclick = () => { R.formOpen = !R.formOpen || !!R.edit || !!R.pre; R.edit = null; R.pre = null; renderReg(); };
+  box.querySelector('#rPrint').onclick = () => printAs('p-reg', T('Registro carico e scarico'));
+  let mt = null;
+  box.querySelectorAll('#rMeta input').forEach(i => i.oninput = () => {
+    clearTimeout(mt); mt = setTimeout(() => { const m = {}; box.querySelectorAll('#rMeta input').forEach(x => { m[x.name] = x.value.trim(); }); A.setRegMeta(m); }, 300);
+  });
+  box.querySelectorAll('[data-rdo]').forEach(b => b.onclick = () => {
+    const [dir, key] = b.dataset.rdo.split('|'), a = byKey()[key];
+    R.pre = { dir, key, cat: a ? a._cat.key : R.cat, date: dir === 'in' && a && a.createdAt ? BL.dk(a.createdAt) : today(), reason: dir === 'in' ? 'Nascita in allevamento' : 'Vendita' };
+    R.edit = null; R.formOpen = true; renderReg();
+    box.querySelector('#rForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  box.querySelectorAll('[data-redit]').forEach(b => b.onclick = () => { R.edit = b.dataset.redit; R.pre = null; R.formOpen = true; renderReg(); box.querySelector('#rForm').scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+  box.querySelectorAll('[data-rdel]').forEach(b => b.onclick = () => { if (confirm(T('Eliminare questo movimento dal registro?'))) save(() => A.removeReg(b.dataset.rdel)); });
+  const f = box.querySelector('#rForm'); if (!f) return;
+  const el = n => f.elements[n];
+  const refreshFree = () => f.querySelectorAll('.free').forEach(l => { l.style.display = el('key').value ? 'none' : ''; });
+  refreshFree();
+  el('key').onchange = refreshFree;
+  el('dir').onchange = () => {
+    const d = el('dir').value;
+    el('reason').innerHTML = A.REASONS[d].map(x => `<option>${esc(T(x))}</option>`).join('');
+    f.querySelector('#rWhoL').firstChild.textContent = T(d === 'in' ? 'Provenienza (nome, indirizzo o codice allevamento)' : 'Destinatario (nome, indirizzo o codice allevamento)');
+  };
+  el('cat').onchange = () => {   // altra categoria: rifaccio il form mantenendo ciò che è scritto
+    R.pre = Object.assign({}, R.pre || {}, readForm(f), { key: '', cat: el('cat').value });
+    renderReg();
+  };
+  f.querySelector('#rCancel').onclick = () => { R.formOpen = false; R.edit = null; R.pre = null; renderReg(); };
+  f.onsubmit = e => {
+    e.preventDefault();
+    const d = readForm(f), a = d.key ? byKey()[d.key] : null;
+    if (!a && !d.name) { el('name').focus(); el('name').setCustomValidity(T('Scegli un animale o scrivi almeno il nome')); el('name').reportValidity(); setTimeout(() => el('name').setCustomValidity(''), 2000); return; }
+    const entry = Object.assign(a ? A.snapshot(a) : { name: d.name, species: d.species, code: d.code, sex: '', cat: d.cat }, { key: d.key || '', dir: d.dir, date: d.date, reason: d.reason, who: d.who, doc: d.doc, note: d.note, cat: d.cat });
+    const editId = R.edit;
+    R.formOpen = false; R.edit = null; R.pre = null;
+    save(() => { if (editId) A.updateReg(editId, entry); else A.addReg(entry); });
+  };
+}
+function readForm(f) { const o = {}; ['dir', 'date', 'reason', 'cat', 'key', 'name', 'species', 'code', 'who', 'doc', 'note'].forEach(n => { o[n] = f.elements[n] ? f.elements[n].value.trim() : ''; }); return o; }
+
+/* =====================================================================
+   ETICHETTE CON CODICE QR
+   ===================================================================== */
+const L = { cat: '', live: true, q: '', big: false, sel: null };
+function labelHtml(a) {
+  const c = a._cat, code = A.codeOf(a), b = A.birthOf(a), cites = a.cites || {};
+  const parents = [cites.padre, cites.madre].filter(Boolean).join(' × ');
+  const rows = [
+    A.speciesOf(a) ? A.speciesOf(a) + (A.sexSymbol(a) ? ' ' + A.sexSymbol(a) : '') : A.sexSymbol(a),
+    code ? code.k + ': ' + code.v : '',
+    b ? T('Nato') + ': ' + (/^\d{4}-\d{2}-\d{2}$/.test(b) ? BL.fmtDay(b) : b) : '',
+    parents ? T('Genitori') + ': ' + parents : ''
+  ].filter(Boolean);
+  let qr = '';
+  try { qr = A.qr.svg(A.cardUrl(a._key)); } catch (e) {}
+  return `<div class="lab" style="--c:${c.color}">${qr}<div class="lt"><span class="cat">${esc(T(c.title))}</span><b>${esc(A.nameOf(a))}</b>${rows.map(r => `<span>${esc(r)}</span>`).join('')}</div></div>`;
+}
+function renderLabels() {
+  const box = document.getElementById('view-etichette');
+  const q = BL.norm(L.q);
+  const list = BL.animals().filter(a => (!L.cat || a._cat.key === L.cat) && (!L.live || !a.venduto) &&
+    (!q || BL.norm([A.nameOf(a), A.speciesOf(a), (A.codeOf(a) || {}).v].join(' ')).includes(q)))
+    .sort((x, y) => x._cat.title.localeCompare(y._cat.title) || A.nameOf(x).localeCompare(A.nameOf(y), 'it'));
+  if (!L.sel) L.sel = new Set(list.map(a => a._key));
+  const chosen = list.filter(a => L.sel.has(a._key));
+  const local = /^(localhost|127\.|\[::1\])/.test(location.hostname) || location.protocol === 'file:';
+  let h = `<div class="card noprint"><div class="card-h"><h2>🏷️ ${esc(T('Etichette per gabbie, voliere e teche'))}</h2></div>
+    <p class="muted">${esc(T('Ogni etichetta ha un codice QR: inquadralo con la fotocamera del telefono e si apre la scheda dell\'animale (peso, genitori, consanguineità, covate). Stampale su carta adesiva o plastificale.'))}</p>
+    ${local ? `<div class="warnbox">⚠️ ${esc(T('Stai usando BirdLine da questo computer (indirizzo locale): il codice QR porterebbe a un indirizzo che il telefono non raggiunge. Stampa le etichette dall\'app pubblicata online (es. Netlify), così il QR funziona da qualsiasi telefono.'))}</div>` : ''}
+    <div class="tools"><select id="lCat" aria-label="${esc(T('Categoria'))}">${catOptions(L.cat, true)}</select>
+      <input type="search" id="lQ" placeholder="🔍 ${esc(T('Cerca nome, specie o anello'))}" value="${esc(L.q)}">
+      <label class="ck"><input type="checkbox" id="lLive"${L.live ? ' checked' : ''}> ${esc(T('Solo in struttura'))}</label>
+      <label class="ck"><input type="checkbox" id="lBig"${L.big ? ' checked' : ''}> ${esc(T('Etichette grandi'))}</label></div>`;
+  if (!list.length) h += `<p class="muted">${esc(T('Nessun animale con questi filtri.'))}</p></div>`;
+  else {
+    h += `<div class="btns" style="margin-bottom:8px"><button type="button" class="mini ghost" id="lAll">${esc(T('Seleziona tutti'))}</button><button type="button" class="mini ghost" id="lNone">${esc(T('Nessuno'))}</button>` +
+      `<span class="muted" style="flex:1;text-align:end">${chosen.length} ${esc(T('di'))} ${list.length} ${esc(T('selezionati'))}</span></div>` +
+      `<div class="pick">${list.map(a => { const c = A.codeOf(a); return `<label><input type="checkbox" data-lk="${esc(a._key)}"${L.sel.has(a._key) ? ' checked' : ''}><span class="cdot" style="background:${a._cat.color}"></span><span><b>${esc(A.nameOf(a))}</b> <small>${esc(T(a._cat.title))}${A.speciesOf(a) ? ' · ' + esc(A.speciesOf(a)) : ''}${c ? ' · ' + esc(c.v) : ''}</small></span></label>`; }).join('')}</div>` +
+      `<div class="btns" style="margin-top:12px"><button type="button" class="btn go" id="lPrint"${chosen.length ? '' : ' disabled'}>🖨️ ${esc(T('Stampa'))} ${chosen.length} ${esc(T(chosen.length === 1 ? 'etichetta' : 'etichette'))}</button></div></div>`;
+  }
+  h += `<div class="printme"><div class="labels${L.big ? ' big' : ''}">${chosen.map(labelHtml).join('')}</div></div>`;
+  box.innerHTML = h;
+  box.querySelector('#lCat').onchange = e => { L.cat = e.target.value; L.sel = null; renderLabels(); };
+  box.querySelector('#lLive').onchange = e => { L.live = e.target.checked; L.sel = null; renderLabels(); };
+  box.querySelector('#lBig').onchange = e => { L.big = e.target.checked; renderLabels(); };
+  let qt = null;
+  box.querySelector('#lQ').oninput = e => { clearTimeout(qt); qt = setTimeout(() => { L.q = e.target.value; L.sel = null; renderLabels(); const i = document.getElementById('lQ'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }, 250); };
+  const all = box.querySelector('#lAll'); if (all) all.onclick = () => { list.forEach(a => L.sel.add(a._key)); renderLabels(); };
+  const none = box.querySelector('#lNone'); if (none) none.onclick = () => { L.sel.clear(); renderLabels(); };
+  box.querySelectorAll('[data-lk]').forEach(i => i.onchange = () => { if (i.checked) L.sel.add(i.dataset.lk); else L.sel.delete(i.dataset.lk); renderLabels(); });
+  const pr = box.querySelector('#lPrint'); if (pr) pr.onclick = () => printAs('p-lab', T('Etichette'));
+}
+
+/* ---------- stampa (→ «Salva come PDF») ---------- */
+function printAs(cls, title) {
+  const old = document.title;
+  document.body.classList.add(cls); document.title = 'BirdLine - ' + title;
+  const back = () => { document.body.classList.remove(cls); document.title = old; window.removeEventListener('afterprint', back); };
+  window.addEventListener('afterprint', back);
+  setTimeout(() => window.print(), 60);
+}
+
+/* ---------- avvio ---------- */
+BL.setCloud(await loadCloud());
+show(location.hash.slice(1) || 'coppie');
+</script>
+<script>
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+<script src="bl-nav.js"></script>
+<script src="config.js"></script>
+<script src="paco.js" defer></script>
+</body>
+</html>

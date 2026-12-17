@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<!-- sicurezza: siti da cui la pagina può caricare risorse (se cambi progetto Supabase, cambia anche qui) -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' data: https://cdn.jsdelivr.net; img-src 'self' data: blob: https://lavolieradibarbiani.it https://www.lavolieradibarbiani.it; connect-src 'self' https://fcsosjlbkcwuxicvqcxl.supabase.co wss://fcsosjlbkcwuxicvqcxl.supabase.co; frame-src https://challenges.cloudflare.com; worker-src 'self'; manifest-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script src="ui.js"></script>
+<script src="bl-core.js"></script>
+<script src="lang/dashboard.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BirdLine | Storico generale</title>
+<meta name="theme-color" content="#6b81da">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BirdLine">
+<style>
+  /* Colori originali BirdLine — i colori base stanno in theme-originale.css */
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--em-paper);color:var(--em-text);min-height:100vh;padding:72px 16px 110px;line-height:1.5;font-size:15px;}
+  .wrap{max-width:920px;margin:0 auto;}
+  h1{font-size:1.5rem;font-weight:600;letter-spacing:-.01em;color:var(--em-eucalyptus);margin:0 0 4px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .sub{color:var(--em-text-2);margin:0 0 22px;font-size:.9rem;}
+
+  /* filtri e ricerca */
+  .tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+  .tools input,.tools select{border-radius:10px;border:1px solid var(--em-border);background:var(--em-white);color:var(--em-text);
+    transition:border-color .2s var(--em-ease),box-shadow .2s var(--em-ease);}
+  .tools input{flex:1;min-width:200px;padding:11px 14px;font-size:16px;}
+  .tools select{padding:10px 12px;font-size:15px;cursor:pointer;}
+  .tools input:hover,.tools select:hover{border-color:var(--em-fog);}
+  .tools input:focus,.tools select:focus{outline:none;border-color:var(--em-sage);box-shadow:var(--em-focus);}
+  .tools input::placeholder{color:#9AA8A5;}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px;}
+  .chip{border:1px solid var(--em-border);background:var(--em-white);color:var(--em-eucalyptus);border-radius:999px;padding:6px 12px;
+    font-size:.8rem;font-weight:500;cursor:pointer;transition:background .2s var(--em-ease),border-color .2s var(--em-ease);}
+  .chip:hover{background:var(--em-mist);}
+  .chip.on{background:var(--em-sage);border-color:var(--em-sage);color:#fff;}
+  .chip .n{opacity:.75;font-weight:500;margin-left:4px;font-variant-numeric:tabular-nums;}
+
+  /* schede statistiche */
+  .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px;}
+  .stat{background:var(--em-white);border:1px solid var(--em-border);border-radius:12px;padding:14px 16px;box-shadow:var(--em-shadow);
+    border-inline-start:3px solid var(--em-sage);}
+  .stat b{display:block;font-size:1.6rem;font-weight:500;line-height:1.2;color:var(--em-text);font-variant-numeric:tabular-nums;letter-spacing:-.01em;}
+  .stat span{font-size:.76rem;font-weight:500;color:var(--em-eucalyptus);}
+
+  /* elenco */
+  .list{display:flex;flex-direction:column;gap:10px;}
+  .item{background:var(--em-white);border:1px solid var(--em-border);border-radius:12px;overflow:hidden;box-shadow:0 1px 2px rgba(139,158,232,.03);
+    transition:box-shadow .25s var(--em-ease),border-color .25s var(--em-ease);}
+  .item:hover{box-shadow:var(--em-shadow);border-color:var(--em-fog);}
+  .head{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;}
+  .head:hover{background:var(--em-paper);}
+  .item.open .head{background:var(--em-paper);}
+  .ph{width:44px;height:44px;border-radius:10px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:1.4rem;
+    background:var(--em-mist);border:1px solid var(--em-border);overflow:hidden;}
+  .ph img{width:100%;height:100%;object-fit:cover;}
+  .main{flex:1;min-width:0;}
+  .name{font-weight:600;color:var(--em-eucalyptus);display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .meta{font-size:.78rem;color:var(--em-text-2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;}
+  .badge{font-size:.64rem;font-weight:500;padding:2px 9px;border-radius:999px;text-transform:uppercase;letter-spacing:.05em;
+    background:var(--em-white);color:var(--em-eucalyptus);border:1px solid var(--em-sage);}
+  .badge.out{background:var(--em-fog);border-color:var(--em-fog);color:var(--em-text);}
+  .cat{font-size:.7rem;font-weight:500;padding:3px 10px;border-radius:999px;background:var(--em-mist);color:var(--em-eucalyptus);white-space:nowrap;}
+  .chev{color:var(--em-sage);font-size:.8rem;flex-shrink:0;transition:transform .25s var(--em-ease);}
+  .item.open .chev{transform:rotate(180deg);}
+  .det{display:none;padding:8px 14px 16px;border-top:1px solid var(--em-border);font-size:.86rem;}
+  .item.open .det{display:block;}
+  /* righe come tabella pulita, righe alternate chiarissime */
+  .row{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:8px;flex-wrap:wrap;}
+  .row:nth-child(even){background:var(--em-paper);}
+  .row .k{color:var(--em-text-2);font-weight:500;font-size:.8rem;} .row .v{font-weight:500;text-align:right;font-variant-numeric:tabular-nums;}
+  .log{margin-top:10px;} .log h4{margin:10px 0 6px;font-size:.8rem;font-weight:600;color:var(--em-eucalyptus);}
+  .log div{font-size:.8rem;background:var(--em-paper);border:1px solid var(--em-border);border-radius:8px;padding:6px 10px;margin-bottom:4px;}
+  .open-btn{display:inline-block;margin-top:12px;background:var(--em-eucalyptus);color:#fff;text-decoration:none;font-weight:500;font-size:.84rem;
+    padding:9px 16px;border-radius:10px;transition:background .2s var(--em-ease);}
+  .open-btn:hover{background:var(--em-eucalyptus-dark);}
+  .empty{text-align:center;color:var(--em-text-2);padding:44px 16px;background:var(--em-white);border-radius:12px;border:1px dashed var(--em-fog);}
+  .empty .e{font-size:2.2rem;display:block;margin-bottom:8px;}
+  .note{font-size:.76rem;color:var(--em-text-2);text-align:center;margin-top:22px;}
+  #backHomeBtn{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;text-decoration:none;}
+  @media(max-width:480px){.head{gap:10px;padding:11px 12px;flex-wrap:wrap;}.cat{order:3;margin-inline-start:56px;}}
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.css">
+<link rel="stylesheet" href="theme-originale.css">
+</head>
+<body>
+<a href="home.html" id="backHomeBtn" title="Torna alla Home" style="position:fixed;top:14px;right:14px;z-index:99999;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:#2b2f77;color:#fff;text-decoration:none;font-size:20px;box-shadow:0 4px 12px rgba(43,47,119,.35);">←</a>
+<div class="wrap">
+  <h1>📚 Storico generale</h1>
+  <p class="sub">Tutti gli animali salvati in tutte le categorie. Tocca un animale per i dettagli o per aprirlo nella sua categoria.</p>
+
+  <div class="stats" id="stats"></div>
+
+  <div class="tools">
+    <input type="search" id="q" placeholder="🔍 Cerca per nome, specie o razza..." autocomplete="off">
+    <select id="stato" aria-label="Stato">
+      <option value="all">Tutti</option>
+      <option value="in">In struttura</option>
+      <option value="out">Non più in struttura</option>
+    </select>
+    <select id="ord" aria-label="Ordina">
+      <option value="new">Più recenti</option>
+      <option value="old">Meno recenti</option>
+      <option value="az">Nome A-Z</option>
+    </select>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="list" id="list"><div class="empty"><span class="e">⏳</span>Caricamento...</div></div>
+  <p class="note" id="src"></p>
+</div>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/+esm';
+const CFG = window.BL_CONFIG || {};
+let supabase = null;
+try { supabase = createClient(CFG.supabaseUrl, CFG.supabaseAnonKey); window.supabase = supabase; } catch (e) {}
+
+const CATS = [
+  { key: 'cani',         title: 'Cani',         emoji: '🐕', page: 'index-cani.html',         legacy: 'cani_gatti',       tipo: 'adulto' },
+  { key: 'gatti',        title: 'Gatti',        emoji: '🐈', page: 'index-gatti.html',        legacy: 'cani_gatti',       tipo: 'pullo' },
+  { key: 'rettili',      title: 'Rettili',      emoji: '🦎', page: 'index-rettili.html',      legacy: 'rettili_roditori', tipo: 'adulto' },
+  { key: 'roditori',     title: 'Roditori',     emoji: '🐹', page: 'index-roditori.html',     legacy: 'rettili_roditori', tipo: 'pullo' },
+  { key: 'volatili',     title: 'Volatili',     emoji: '🐦', page: 'index-volatili.html' },
+  { key: 'pesci',        title: 'Pesci',        emoji: '🐠', page: 'index-pesci.html' },
+  { key: 'invertebrati', title: 'Invertebrati', emoji: '🦂', page: 'index-invertebrati.html' }
+];
+const TIPO = {
+  volatili: { adulto: 'Adulto', pullo: 'Pullo' },
+  pesci: { adulto: 'Acqua dolce', pullo: 'Acqua marina' },
+  invertebrati: { adulto: 'Insetto / aracnide', pullo: 'Crostaceo / mollusco' }
+};
+
+function readLocal(k) { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+function onlyTipo(p, tipo) { return p ? (p.history || []).filter(h => (h.tipo || 'adulto') === tipo) : []; }
+
+async function loadCloud() {
+  if (!supabase) return null;
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) return null;
+    const { data } = await supabase.from('user_data').select('content').eq('user_id', session.user.id).maybeSingle();
+    return data && data.content && data.content.__multiApp ? data.content : null;
+  } catch (e) { return null; }
+}
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function fmtD(ts) { const d = new Date(ts); return isNaN(d) ? '' : d.toLocaleDateString('it-IT'); }
+function fmtDS(s) { if (!s) return ''; const p = String(s).split('-'); return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : s; }
+function age(s) {
+  if (!s) return '';
+  const b = new Date(s), n = new Date(); if (isNaN(b)) return '';
+  let m = (n.getFullYear() - b.getFullYear()) * 12 + n.getMonth() - b.getMonth(); if (n.getDate() < b.getDate()) m--;
+  if (m < 0) return ''; if (m < 1) return Math.max(0, Math.floor((n - b) / 864e5)) + ' giorni';
+  return m < 24 ? m + (m === 1 ? ' mese' : ' mesi') : Math.floor(m / 12) + ' anni';
+}
+
+let ALL = [], filter = 'all', fromCloud = false;
+
+async function load() {
+  const cloud = await loadCloud();
+  ALL = [];
+  for (const c of CATS) {
+    let p = readLocal('nido_allevamento_v2_' + c.key);
+    let hist = p ? (p.history || []) : null;
+    if (!hist && cloud && cloud[c.key]) { hist = cloud[c.key].history || []; fromCloud = true; }
+    if (!hist && c.legacy) {
+      const lp = readLocal('nido_allevamento_v2_' + c.legacy) || (cloud ? cloud[c.legacy] : null);
+      if (lp) hist = onlyTipo(lp, c.tipo);
+    }
+    (hist || []).forEach(h => ALL.push({ ...h, _cat: c }));
+  }
+  renderChips(); render();
+  document.getElementById('src').textContent = fromCloud
+    ? 'Alcuni dati provengono dal tuo account sul cloud. Per modificare un animale aprilo nella sua categoria.'
+    : 'Per modificare un animale aprilo nella sua categoria.';
+}
+
+function renderChips() {
+  const cnt = k => ALL.filter(a => k === 'all' || a._cat.key === k).length;
+  const ch = [{ key: 'all', title: 'Tutte', emoji: '🗂️' }].concat(CATS);
+  document.getElementById('chips').innerHTML = ch.map(c =>
+    `<button type="button" class="chip${filter === c.key ? ' on' : ''}" data-k="${c.key}">${c.emoji} ${c.title}<span class="n">${cnt(c.key)}</span></button>`).join('');
+  document.querySelectorAll('.chip').forEach(b => b.onclick = () => { filter = b.dataset.k; renderChips(); render(); });
+  const tot = ALL.length, inS = ALL.filter(a => !a.venduto).length;
+  const cats = new Set(ALL.map(a => a._cat.key)).size;
+  document.getElementById('stats').innerHTML =
+    `<div class="stat"><b>${tot}</b><span>animali salvati</span></div>` +
+    `<div class="stat"><b>${inS}</b><span>in struttura</span></div>` +
+    `<div class="stat"><b>${tot - inS}</b><span>non più in struttura</span></div>` +
+    `<div class="stat"><b>${cats}</b><span>categorie usate</span></div>`;
+}
+
+function render() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const st = document.getElementById('stato').value, ord = document.getElementById('ord').value;
+  let list = ALL.filter(a => (filter === 'all' || a._cat.key === filter)
+    && (st === 'all' || (st === 'in' ? !a.venduto : !!a.venduto))
+    && (!q || [a.label, a.nome, a.species, a._cat.title, a.note].join(' ').toLowerCase().includes(q)));
+  list.sort((a, b) => ord === 'az' ? String(a.label || '').localeCompare(String(b.label || ''), 'it')
+    : ord === 'old' ? (a.createdAt || 0) - (b.createdAt || 0) : (b.createdAt || 0) - (a.createdAt || 0));
+  const el = document.getElementById('list');
+  if (!ALL.length) { el.innerHTML = '<div class="empty"><span class="e">📭</span>Non hai ancora salvato nessun animale.<br>Apri una categoria, genera le schede e premi "Salva dati".</div>'; return; }
+  if (!list.length) { el.innerHTML = '<div class="empty"><span class="e">🔎</span>Nessun animale trovato con questi filtri.</div>'; return; }
+  el.innerHTML = list.map((a, i) => {
+    const peso = a.pesoLog && a.pesoLog.length ? a.pesoLog[a.pesoLog.length - 1].value : '';
+    const tipo = TIPO[a._cat.key] ? TIPO[a._cat.key][a.tipo || 'adulto'] : '';
+    const rows = [
+      ['Categoria', a._cat.emoji + ' ' + a._cat.title + (tipo ? ' · ' + tipo : '')],
+      ['Specie / razza', a.species], ['Data di nascita', a.dataNascita ? fmtDS(a.dataNascita) + (age(a.dataNascita) ? ' (' + age(a.dataNascita) + ')' : '') : ''],
+      ['Genere', a.genere], ['Ultimo peso', peso], ['Salvato il', fmtD(a.createdAt)], ['Note', a.note]
+    ].concat((a.extraInfo || []).map(x => ['📌 ' + x.label, x.value])).filter(r => r[1]);
+    const pesi = (a.pesoLog || []).slice(-8).reverse().map(p => `<div>⚖️ ${esc(p.value)} · ${fmtD(p.ts)}</div>`).join('');
+    const pasti = (a.pastiLog || []).slice(-8).reverse().map(p => `<div>🍼 ${esc(p.ml)} ml · ${esc(p.orario || '')} ${p.date ? '· ' + esc(fmtDS(p.date)) : ''}${p.temp ? ' · ' + esc(p.temp) + '°C' : ''}</div>`).join('');
+    return `<div class="item" data-i="${i}">
+      <div class="head">
+        <div class="ph">${a.photo ? `<img src="${esc(a.photo)}" alt="">` : a._cat.emoji}</div>
+        <div class="main">
+          <div class="name">${esc(a.label || a.nome || 'Senza nome')} <span class="badge${a.venduto ? ' out' : ''}">${a.venduto ? 'Non più in struttura' : 'In struttura'}</span></div>
+          <div class="meta">${esc(a.species || '')}${peso ? ' · ' + esc(peso) : ''}</div>
+        </div>
+        <span class="cat">${a._cat.emoji} ${a._cat.title}</span>
+        <span class="chev">▾</span>
+      </div>
+      <div class="det">
+        ${rows.map(r => `<div class="row"><span class="k">${esc(r[0])}</span><span class="v">${esc(r[1])}</span></div>`).join('')}
+        ${pesi ? `<div class="log"><h4>Pesi (ultimi)</h4>${pesi}</div>` : ''}
+        ${pasti ? `<div class="log"><h4>Pasti (ultimi)</h4>${pasti}</div>` : ''}
+        <a class="open-btn" href="${a._cat.page}">Apri in ${a._cat.title} →</a>
+      </div>
+    </div>`;
+  }).join('');
+  el.querySelectorAll('.head').forEach(h => h.onclick = () => h.parentNode.classList.toggle('open'));
+}
+
+['q', 'stato', 'ord'].forEach(id => document.getElementById(id).addEventListener('input', render));
+load();
+</script>
+<script>
+  if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
+<script src="bl-nav.js"></script>
+<script src="config.js"></script>
+<script src="paco.js" defer></script>
+</body>
+</html>
